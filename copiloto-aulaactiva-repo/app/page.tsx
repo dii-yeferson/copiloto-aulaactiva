@@ -2,7 +2,7 @@ import Link from 'next/link';
 import inicio from '@/public/data/inicio.json';
 import demanda from '@/public/data/demanda.json';
 import control from '@/public/data/control.json';
-import { Encabezado, Tarjeta, Seccion, Tabla } from '@/components/ui';
+import { Tarjeta, Seccion, Tabla } from '@/components/ui';
 import { PESTANAS } from '@/lib/pestanas';
 import { num, soles, pct } from '@/lib/formato';
 
@@ -25,8 +25,26 @@ export default function Inicio() {
 
   return (
     <div>
-      <Encabezado semana="Semana 15 · Producto" titulo="¿Cómo va AulaActiva y qué hacemos en noviembre?"
-        pregunta="Indicadores y resumen para gerencia, generados con las cifras del Colab del Grupo 5." />
+      {/* Portada: título grande y fino, esfera 3D flotante y accesos en píldora */}
+      <section className="relative -mx-4 mb-12 overflow-hidden px-4 md:-mx-8 md:px-8">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/img/inicio.webp" alt="" aria-hidden="true"
+          className="flotar pointer-events-none absolute right-0 top-0 h-full w-full object-cover opacity-40 md:-right-24 md:w-[70%] md:opacity-95 object-right mix-blend-screen [mask-image:radial-gradient(ellipse_at_70%_45%,black_35%,transparent_68%)]" />
+        <div className="relative grid min-h-[440px] items-center py-10 md:min-h-[520px]">
+          <div className="max-w-2xl">
+            <span className="aparecer inline-block rounded-full border border-violet-300/30 bg-violet-400/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-violet-200">Semana 15 · Producto de datos · Grupo 5</span>
+            <h1 className="aparecer-2 mt-6 text-6xl font-extralight leading-[0.95] tracking-tight text-white md:text-8xl">
+              Copiloto<br />
+              <span className="bg-gradient-to-r from-violet-300 via-fuchsia-300 to-amber-200 bg-clip-text text-transparent">AulaActiva</span>
+            </h1>
+            <p className="aparecer-3 mt-6 max-w-lg text-lg font-light text-slate-300">¿Cómo va AulaActiva y qué hacemos en noviembre? Indicadores y resumen para gerencia, generados con las cifras del Colab.</p>
+            <div className="aparecer-3 mt-8 flex flex-wrap gap-3">
+              <Link href="/plan" className="rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-500 px-6 py-2.5 text-sm font-medium text-white shadow-[0_0_28px_rgba(167,139,250,0.55)] transition hover:scale-[1.03]">Ver el plan de noviembre</Link>
+              <Link href="/pregunta" className="rounded-full border border-white/20 bg-white/5 px-6 py-2.5 text-sm text-slate-100 backdrop-blur transition hover:bg-white/10">Pregúntale a tus datos</Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Tarjeta titulo="Suscriptores" valor={num(c.suscriptores)} nota={`${num(c.cartera_con_consentimiento)} contactables en noviembre`} />
@@ -36,10 +54,10 @@ export default function Inicio() {
       </div>
 
       <Seccion titulo="Resumen para gerencia">
-        <ul className="list-disc space-y-1 pl-5 text-slate-800">
+        <ul className="list-disc space-y-1 pl-5 text-slate-100">
           {resumen.map((l) => <li key={l}>{l}</li>)}
         </ul>
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-slate-400">
           Datos versión {inicio.meta.version_datos} · fecha de decisión {inicio.meta.fecha_decision} · generado {inicio.meta.generado}.
           Retención (6 meses) y tutorías (4 semanas) se reportan por separado y no se suman.
         </p>
@@ -59,12 +77,12 @@ export default function Inicio() {
       <Seccion titulo="Accesos directos">
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
           {PESTANAS.slice(1).map((p) => (
-            <Link key={p.ruta} href={p.ruta} className="rounded border border-slate-200 p-3 text-sm hover:bg-slate-50">
-              {p.nombre} <span className="text-xs text-slate-500">({p.semana})</span>
+            <Link key={p.ruta} href={p.ruta} className="rounded-full border border-white/10 p-3 text-sm hover:bg-white/5">
+              {p.nombre} <span className="text-xs text-slate-400">({p.semana})</span>
             </Link>
           ))}
         </div>
-        <p className="mt-3 text-xs text-slate-500">Rango del pronóstico p10–p90: {pct(demanda.rango.p10)} a +{pct(demanda.rango.p90)}.</p>
+        <p className="mt-3 text-xs text-slate-400">Rango del pronóstico p10–p90: {pct(demanda.rango.p10)} a +{pct(demanda.rango.p90)}.</p>
       </Seccion>
     </div>
   );

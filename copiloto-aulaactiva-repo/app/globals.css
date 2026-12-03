@@ -2,4 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
-body { background: #f1f5f9; }
+@layer base {
+  *, ::before, ::after { border-color: rgba(255, 255, 255, 0.1); }
+  html { color-scheme: dark; }
+  body { overflow-x: hidden; background: #07040d; font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif; }
+  select, input, textarea { color: #f1f5f9; }
+  select option { background: #1a1029; }
+  input[type='range'] { accent-color: #a78bfa; }
+  b, strong { color: #fff; font-weight: 600; }
+}
+
+/* Brillos fijos de fondo */
+.fondo-brillos {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(40rem 28rem at 85% -5%, rgba(139, 92, 246, 0.28), transparent 70%),
+    radial-gradient(30rem 22rem at 0% 35%, rgba(217, 70, 239, 0.14), transparent 70%),
+    radial-gradient(28rem 20rem at 70% 105%, rgba(251, 191, 36, 0.10), transparent 70%);
+}
+
+/* Tarjeta de vidrio esmerilado */
+.vidrio {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 50px -20px rgba(0, 0, 0, 0.6);
+}
+
+/* Esfera 3D hecha con CSS (para las pestañas sin imagen) */
+.orbe {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 28%, #fdf4ff 0%, #c4b5fd 14%, #8b5cf6 38%, #4c1d95 64%, #12061f 88%);
+  box-shadow: 0 0 80px rgba(139, 92, 246, 0.55), inset -18px -24px 40px rgba(0, 0, 0, 0.55), inset 10px 10px 30px rgba(255, 255, 255, 0.15);
+}
+.orbe::after {
+  content: ''; position: absolute; inset: -14%; border-radius: 9999px;
+  border: 1px solid rgba(251, 191, 36, 0.35); transform: rotateX(72deg) rotateZ(-18deg);
+}
+
+/* Animaciones: entrada suave y flotación lenta */
+@keyframes aparecer { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes flotar { 0%, 100% { transform: translateY(0) scale(1.03); } 50% { transform: translateY(-10px) scale(1.05); } }
+@keyframes flotar-suave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.aparecer { animation: aparecer 0.7s cubic-bezier(.2,.7,.2,1) both; }
+.aparecer-2 { animation: aparecer 0.7s cubic-bezier(.2,.7,.2,1) 0.12s both; }
+.aparecer-3 { animation: aparecer 0.7s cubic-bezier(.2,.7,.2,1) 0.24s both; }
+.flotar { animation: flotar 12s ease-in-out infinite; }
+.flotar-suave { animation: flotar-suave 7s ease-in-out infinite; }
+main section, main .tarjeta { animation: aparecer 0.6s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .aparecer, .aparecer-2, .aparecer-3, .flotar, .flotar-suave, main section, main .tarjeta { animation: none; }
+}
