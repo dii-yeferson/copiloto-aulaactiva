@@ -1,0 +1,15 @@
+# Claves y configuración local: no subir a GitHub
+.env
+.env.*
+!.env.example
+
+# Next.js y dependencias de Node
+node_modules/
+.next/
+out/
+.vercel/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/

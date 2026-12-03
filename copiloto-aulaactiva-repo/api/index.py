@@ -22,7 +22,7 @@ import pulp as pl
 import sqlglot
 from sqlglot import exp
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 
 # La documentación de FastAPI queda en /api/py/docs
 app = FastAPI(title='Copiloto AulaActiva', docs_url='/api/py/docs', openapi_url='/api/py/openapi.json')
@@ -212,11 +212,18 @@ def preguntas():
     return [dict(id=q['id'], pregunta=q['pregunta']) for q in PREGUNTAS]
 
 
-# --- Modo IA (opcional): la clave vive en variables de entorno de Vercel o en .env.local, nunca en el código
-def config_llm():
-    proveedor = os.environ.get('LLM_PROVEEDOR', 'ninguno').strip().lower()
-    clave = os.environ.get('LLM_API_KEY', '').strip()
-    modelo = os.environ.get('LLM_MODELO', '').strip()
+# --- Modo IA: admite variables de entorno o una clave temporal enviada por la sesión del navegador
+MODELOS_POR_DEFECTO = {
+    'gemini': 'gemini-3.8-flash',
+    'anthropic': 'claude-haiku-4-5-20251001',
+    'openai': 'gpt-4o-mini',
+}
+
+
+def config_llm(proveedor_override=None, modelo_override=None, clave_override=None):
+    proveedor = (proveedor_override or os.environ.get('LLM_PROVEEDOR', 'ninguno')).strip().lower()
+    clave = (clave_override if clave_override is not None else os.environ.get('LLM_API_KEY', '')).strip()
+    modelo = (modelo_override or os.environ.get('LLM_MODELO', '') or MODELOS_POR_DEFECTO.get(proveedor, '')).strip()
     disponible = proveedor in {'gemini', 'anthropic', 'openai'} and bool(clave)
     return disponible, proveedor, modelo, clave
 
@@ -242,12 +249,11 @@ def contexto_llm():
             + esquema + '\nDocumentos vigentes:\n' + docs)
 
 
-def generate_sql(pregunta):
-    """Pide al LLM el SQL (temperatura 0) usando httpx, como en el LAB-D15."""
-    _, proveedor, modelo, clave = config_llm()
+def generate_sql(pregunta, proveedor, modelo, clave):
+    """Pide SQL al proveedor; la clave se usa solo durante esta solicitud."""
     sistema = contexto_llm()
     if proveedor == 'gemini':
-        r = httpx.post(f'https://generativelanguage.googleapis.com/v1beta/models/{modelo or "gemini-2.5-flash"}:generateContent',
+        r = httpx.post(f'https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent',
                        headers={'x-goog-api-key': clave},
                        json={'system_instruction': {'parts': [{'text': sistema}]}, 'contents': [{'parts': [{'text': pregunta}]}],
                              'generationConfig': {'temperature': 0}}, timeout=30)
@@ -256,13 +262,13 @@ def generate_sql(pregunta):
     elif proveedor == 'anthropic':
         r = httpx.post('https://api.anthropic.com/v1/messages',
                        headers={'x-api-key': clave, 'anthropic-version': '2023-06-01'},
-                       json={'model': modelo or 'claude-haiku-5-5', 'max_tokens': 400, 'temperature': 0, 'system': sistema,
+                       json={'model': modelo, 'max_tokens': 400, 'system': sistema,
                              'messages': [{'role': 'user', 'content': pregunta}]}, timeout=30)
         r.raise_for_status()
         texto = r.json()['content'][0]['text']
     else:
         r = httpx.post('https://api.openai.com/v1/chat/completions', headers={'Authorization': f'Bearer {clave}'},
-                       json={'model': modelo or 'gpt-4o-mini', 'temperature': 0,
+                       json={'model': modelo, 'temperature': 0,
                              'messages': [{'role': 'system', 'content': sistema}, {'role': 'user', 'content': pregunta}]}, timeout=30)
         r.raise_for_status()
         texto = r.json()['choices'][0]['message']['content']
@@ -273,7 +279,10 @@ def generate_sql(pregunta):
 class Consulta(BaseModel):
     modo: str = 'predefinida'
     id: int | None = None
-    pregunta: str | None = None
+    pregunta: str | None = Field(default=None, max_length=2000)
+    proveedor: str | None = Field(default=None, max_length=32)
+    modelo: str | None = Field(default=None, max_length=120)
+    api_key: SecretStr | None = None
 
 
 @app.post('/api/py/consulta')
@@ -284,15 +293,33 @@ def consulta(c: Consulta):
             raise HTTPException(404, 'pregunta no encontrada')
         return dict(pregunta=q['pregunta'], modo='predefinida', **ejecutar(q['sql']))
     if c.modo == 'ia':
-        disponible, *_ = config_llm()
+        if c.proveedor and c.proveedor.strip().lower() not in MODELOS_POR_DEFECTO:
+            raise HTTPException(400, 'El proveedor seleccionado no es compatible.')
+        clave_temporal = c.api_key.get_secret_value() if c.api_key is not None else None
+        if clave_temporal is not None and len(clave_temporal) > 512:
+            raise HTTPException(400, 'La clave API excede el tamaño permitido.')
+        disponible, proveedor, modelo, clave = config_llm(c.proveedor, c.modelo, clave_temporal)
         if not disponible:
-            raise HTTPException(400, 'el modo IA no está configurado (LLM_PROVEEDOR y LLM_API_KEY)')
+            raise HTTPException(400, 'Configura un proveedor y una clave API para activar la pregunta libre.')
         if not (c.pregunta or '').strip():
             raise HTTPException(400, 'escriba una pregunta')
+        if not re.fullmatch(r'[a-zA-Z0-9._:-]{1,120}', modelo):
+            raise HTTPException(400, 'El identificador del modelo no es válido.')
         try:
-            sql = generate_sql(c.pregunta)
+            sql = generate_sql(c.pregunta.strip(), proveedor, modelo, clave)
+        except httpx.HTTPStatusError as exc:
+            estado = exc.response.status_code
+            if estado in {401, 403}:
+                raise HTTPException(400, 'La clave API no fue aceptada. Revísala y vuelve a configurarla.') from exc
+            if estado == 429:
+                raise HTTPException(429, 'El proveedor alcanzó su límite de uso. Inténtalo más tarde o revisa tu plan.') from exc
+            raise HTTPException(502, f'El proveedor de IA respondió con un error (HTTP {estado}).') from exc
+        except httpx.TimeoutException as exc:
+            raise HTTPException(504, 'El proveedor de IA tardó demasiado en responder. Inténtalo de nuevo.') from exc
+        except httpx.RequestError as exc:
+            raise HTTPException(502, 'No se pudo conectar con el proveedor de IA. Revisa tu conexión e inténtalo de nuevo.') from exc
         except Exception as exc:
-            raise HTTPException(502, f'el proveedor de IA no respondió: {type(exc).__name__}')
+            raise HTTPException(502, 'El proveedor devolvió una respuesta que no se pudo procesar.') from exc
         # El SQL del modelo pasa por el MISMO validador antes de ejecutarse
         return dict(pregunta=c.pregunta, modo='ia', **ejecutar(sql))
     raise HTTPException(400, 'modo no válido')
