@@ -39,15 +39,20 @@ pytest api/tests     # pruebas del plan y del validador
 
 ## Modo IA (opcional)
 
-Sin clave, el producto funciona completo con las diez preguntas predefinidas. En la página **Pregúntale a tus datos**,
-pulsa **Configurar API**, elige Gemini, OpenAI o Anthropic y pega tu clave. La clave se mantiene solo en la memoria de
-esa página y se envía al servidor en cada consulta; no se escribe en el almacenamiento local del navegador ni en GitHub. Al recargar la página
-tendrás que pegarla de nuevo.
+Sin clave, el producto funciona con las preguntas predefinidas. Para probar preguntas libres con una clave propia,
+pulsa **Configurar NVIDIA**; la clave solo vive en la memoria de esa página y se envía al servidor al consultar.
 
-Para una configuración permanente del despliegue, también se pueden definir en **Vercel > Settings > Environment
-Variables** las variables **LLM_PROVEEDOR** (gemini, anthropic u openai), **LLM_MODELO** y **LLM_API_KEY**. La clave
-**nunca** se escribe en el código ni se sube a GitHub. En ambos casos, el SQL que propone el modelo pasa por el mismo
-validador de solo lectura que las preguntas predefinidas.
+Para que **todos los visitantes** usen una clave compartida, el administrador del proyecto debe añadir estas variables
+en **Vercel > Project > Settings > Environment Variables** y redeplegar:
+
+- **LLM_PROVEEDOR** = **nvidia** (tipo Config)
+- **LLM_MODELO** = **z-ai/glm-5.3-flash** (tipo Config; se puede cambiar por otro modelo habilitado en NVIDIA)
+- **LLM_API_KEY** = la clave de NVIDIA API Catalog (tipo Secret; nunca se sube a GitHub)
+
+Selecciona el entorno **Production** para el sitio público. La clave compartida queda en el servidor y los visitantes no
+tienen que pegarla. Sus consultas consumen el uso asociado a la cuenta NVIDIA de esa clave, así que revisa los límites
+y las condiciones de uso antes de abrir el acceso a todos. El SQL generado por NVIDIA sigue pasando por el validador de
+solo lectura antes de ejecutarse.
 
 ## Desplegar en Vercel
 

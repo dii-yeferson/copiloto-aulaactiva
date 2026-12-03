@@ -15,6 +15,7 @@ import os
 import re
 import unicodedata
 from pathlib import Path
+from typing import Literal
 
 import duckdb
 import httpx
@@ -212,19 +213,15 @@ def preguntas():
     return [dict(id=q['id'], pregunta=q['pregunta']) for q in PREGUNTAS]
 
 
-# --- Modo IA: admite variables de entorno o una clave temporal enviada por la sesión del navegador
-MODELOS_POR_DEFECTO = {
-    'gemini': 'gemini-3.8-flash',
-    'anthropic': 'claude-haiku-4-5-20251001',
-    'openai': 'gpt-4o-mini',
-}
+# --- NVIDIA NIM: admite una clave compartida en Vercel o una clave temporal de la sesión
+MODELOS_POR_DEFECTO = {'nvidia': 'z-ai/glm-5.3-flash'}
 
 
 def config_llm(proveedor_override=None, modelo_override=None, clave_override=None):
     proveedor = (proveedor_override or os.environ.get('LLM_PROVEEDOR', 'ninguno')).strip().lower()
     clave = (clave_override if clave_override is not None else os.environ.get('LLM_API_KEY', '')).strip()
     modelo = (modelo_override or os.environ.get('LLM_MODELO', '') or MODELOS_POR_DEFECTO.get(proveedor, '')).strip()
-    disponible = proveedor in {'gemini', 'anthropic', 'openai'} and bool(clave)
+    disponible = proveedor in MODELOS_POR_DEFECTO and bool(clave)
     return disponible, proveedor, modelo, clave
 
 
@@ -249,31 +246,31 @@ def contexto_llm():
             + esquema + '\nDocumentos vigentes:\n' + docs)
 
 
-def generate_sql(pregunta, proveedor, modelo, clave):
-    """Pide SQL al proveedor; la clave se usa solo durante esta solicitud."""
+def generate_sql(pregunta, proveedor, modelo, clave, historial=None):
+    """Pide SQL a NVIDIA NIM; la clave se usa solo durante esta solicitud."""
+    if proveedor != 'nvidia':
+        raise ValueError('proveedor no compatible')
     sistema = contexto_llm()
-    if proveedor == 'gemini':
-        r = httpx.post(f'https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent',
-                       headers={'x-goog-api-key': clave},
-                       json={'system_instruction': {'parts': [{'text': sistema}]}, 'contents': [{'parts': [{'text': pregunta}]}],
-                             'generationConfig': {'temperature': 0}}, timeout=30)
-        r.raise_for_status()
-        texto = r.json()['candidates'][0]['content']['parts'][0]['text']
-    elif proveedor == 'anthropic':
-        r = httpx.post('https://api.anthropic.com/v1/messages',
-                       headers={'x-api-key': clave, 'anthropic-version': '2023-06-01'},
-                       json={'model': modelo, 'max_tokens': 400, 'system': sistema,
-                             'messages': [{'role': 'user', 'content': pregunta}]}, timeout=30)
-        r.raise_for_status()
-        texto = r.json()['content'][0]['text']
-    else:
-        r = httpx.post('https://api.openai.com/v1/chat/completions', headers={'Authorization': f'Bearer {clave}'},
-                       json={'model': modelo, 'temperature': 0,
-                             'messages': [{'role': 'system', 'content': sistema}, {'role': 'user', 'content': pregunta}]}, timeout=30)
-        r.raise_for_status()
-        texto = r.json()['choices'][0]['message']['content']
+    mensajes = [{'role': 'system', 'content': sistema}]
+    for turno in (historial or [])[-8:]:
+        if turno.role in {'user', 'assistant'} and turno.content.strip():
+            mensajes.append({'role': turno.role, 'content': turno.content[:1200]})
+    mensajes.append({'role': 'user', 'content': pregunta})
+    r = httpx.post(
+        'https://integrate.api.nvidia.com/v1/chat/completions',
+        headers={'Authorization': f'Bearer {clave}'},
+        json={'model': modelo, 'temperature': 0, 'max_tokens': 400, 'messages': mensajes},
+        timeout=30,
+    )
+    r.raise_for_status()
+    texto = r.json()['choices'][0]['message']['content']
     # Se quitan las comillas de bloque si el modelo las agrega
     return re.sub(r'^```(sql)?|```$', '', texto.strip(), flags=re.I).strip()
+
+
+class TurnoContexto(BaseModel):
+    role: Literal['user', 'assistant']
+    content: str = Field(max_length=1200)
 
 
 class Consulta(BaseModel):
@@ -283,6 +280,7 @@ class Consulta(BaseModel):
     proveedor: str | None = Field(default=None, max_length=32)
     modelo: str | None = Field(default=None, max_length=120)
     api_key: SecretStr | None = None
+    historial: list[TurnoContexto] = Field(default_factory=list, max_items=8)
 
 
 @app.post('/api/py/consulta')
@@ -303,23 +301,25 @@ def consulta(c: Consulta):
             raise HTTPException(400, 'Configura un proveedor y una clave API para activar la pregunta libre.')
         if not (c.pregunta or '').strip():
             raise HTTPException(400, 'escriba una pregunta')
-        if not re.fullmatch(r'[a-zA-Z0-9._:-]{1,120}', modelo):
+        if not re.fullmatch(r'[a-zA-Z0-9._:/-]{1,120}', modelo):
             raise HTTPException(400, 'El identificador del modelo no es válido.')
         try:
-            sql = generate_sql(c.pregunta.strip(), proveedor, modelo, clave)
+            sql = generate_sql(c.pregunta.strip(), proveedor, modelo, clave, c.historial)
         except httpx.HTTPStatusError as exc:
             estado = exc.response.status_code
             if estado in {401, 403}:
-                raise HTTPException(400, 'La clave API no fue aceptada. Revísala y vuelve a configurarla.') from exc
+                raise HTTPException(400, 'NVIDIA no aceptó la clave API. Revísala y vuelve a configurarla.') from exc
             if estado == 429:
-                raise HTTPException(429, 'El proveedor alcanzó su límite de uso. Inténtalo más tarde o revisa tu plan.') from exc
-            raise HTTPException(502, f'El proveedor de IA respondió con un error (HTTP {estado}).') from exc
+                raise HTTPException(429, 'NVIDIA alcanzó el límite de uso de esta clave. Inténtalo más tarde o revisa tu cuenta.') from exc
+            if estado in {400, 404}:
+                raise HTTPException(400, 'NVIDIA rechazó el modelo o los parámetros. Revisa el ID del modelo.') from exc
+            raise HTTPException(502, f'NVIDIA respondió con un error (HTTP {estado}).') from exc
         except httpx.TimeoutException as exc:
-            raise HTTPException(504, 'El proveedor de IA tardó demasiado en responder. Inténtalo de nuevo.') from exc
+            raise HTTPException(504, 'NVIDIA tardó demasiado en responder. Inténtalo de nuevo.') from exc
         except httpx.RequestError as exc:
-            raise HTTPException(502, 'No se pudo conectar con el proveedor de IA. Revisa tu conexión e inténtalo de nuevo.') from exc
+            raise HTTPException(502, 'No se pudo conectar con NVIDIA. Revisa tu conexión e inténtalo de nuevo.') from exc
         except Exception as exc:
-            raise HTTPException(502, 'El proveedor devolvió una respuesta que no se pudo procesar.') from exc
+            raise HTTPException(502, 'NVIDIA devolvió una respuesta que no se pudo procesar.') from exc
         # El SQL del modelo pasa por el MISMO validador antes de ejecutarse
         return dict(pregunta=c.pregunta, modo='ia', **ejecutar(sql))
     raise HTTPException(400, 'modo no válido')
