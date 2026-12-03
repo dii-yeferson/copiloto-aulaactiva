@@ -15,4 +15,4 @@ export const celda = (v: unknown): string => {
 };
 
 export const AREAS = ['Datos y Analítica', 'Gestión y Liderazgo', 'Idiomas y Comunicación'] as const;
-export const COLORES = ['#2563eb', '#ea580c', '#0d9488', '#7c3aed'];
+export const COLORES = ['#a78bfa', '#fbbf24', '#38bdf8', '#f472b6', '#34d399', '#94a3b8'];
