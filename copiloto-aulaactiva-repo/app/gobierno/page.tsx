@@ -2,7 +2,7 @@ import d from '@/public/data/gobierno.json';
 import { Encabezado, Seccion, Tabla, Lectura } from '@/components/ui';
 import { Barras } from '@/components/graficos';
 
-const COLOR: Record<string, string> = { Cumple: 'bg-green-100 text-green-800', Parcial: 'bg-amber-100 text-amber-800', 'No evidenciado': 'bg-red-100 text-red-800', 'No aplica': 'bg-slate-100 text-slate-700' };
+const COLOR: Record<string, string> = { Cumple: 'bg-emerald-400/10 text-emerald-200', Parcial: 'bg-amber-100 text-amber-800', 'No evidenciado': 'bg-red-100 text-red-800', 'No aplica': 'bg-slate-100 text-slate-700' };
 
 export default function Gobierno() {
   const g = d.gobierno;
@@ -26,7 +26,7 @@ export default function Gobierno() {
       <Seccion titulo="Linaje">
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
           {['CSV del repositorio', 'DuckDB + 19 controles', 'Colab (modelos S9–S14)', 'paquete_app.json', 'esta web'].map((p, i, a) => (
-            <span key={p} className="flex items-center gap-2"><span className="rounded bg-blue-50 px-2 py-1 text-blue-800">{p}</span>{i < a.length - 1 && '→'}</span>
+            <span key={p} className="flex items-center gap-2"><span className="rounded bg-violet-500/10 px-2 py-1 text-violet-200">{p}</span>{i < a.length - 1 && '→'}</span>
           ))}
         </div>
         <Tabla filas={g.linaje} />
@@ -39,10 +39,10 @@ export default function Gobierno() {
       <Seccion titulo="Checklist de gobierno (LAB-D13)">
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
-            <thead><tr className="border-b text-left text-slate-500"><th className="px-2 py-1">Control</th><th className="px-2 py-1">Estado</th><th className="px-2 py-1">Evidencia</th><th className="px-2 py-1">Base</th></tr></thead>
+            <thead><tr className="border-b text-left text-slate-400"><th className="px-2 py-1">Control</th><th className="px-2 py-1">Estado</th><th className="px-2 py-1">Evidencia</th><th className="px-2 py-1">Base</th></tr></thead>
             <tbody>
               {g.checklist.map((c) => (
-                <tr key={c.control} className="border-b border-slate-100">
+                <tr key={c.control} className="border-b border-white/5">
                   <td className="px-2 py-1">{c.control}</td>
                   <td className="px-2 py-1"><span className={`rounded px-2 py-0.5 text-xs ${COLOR[c.estado_final] ?? ''}`}>{c.estado_final}</span></td>
                   <td className="px-2 py-1">{c.evidencia}</td>
