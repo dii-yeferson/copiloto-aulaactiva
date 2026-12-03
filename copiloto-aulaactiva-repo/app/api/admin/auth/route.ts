@@ -3,7 +3,7 @@ import {
   ADMIN_COOKIE,
   ADMIN_SESSION_SECONDS,
   adminAuthConfigured,
-  checkAdminPassword,
+  checkAdminCredentials,
   createAdminSession,
   isAdminAuthenticated,
 } from '@/lib/admin-auth';
@@ -26,11 +26,14 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: 'Solicitud no válida.' }, { status: 400 });
   }
+  const email = body && typeof body === 'object' && 'email' in body && typeof body.email === 'string'
+    ? body.email.slice(0, 320)
+    : '';
   const password = body && typeof body === 'object' && 'password' in body && typeof body.password === 'string'
     ? body.password.slice(0, 512)
     : '';
-  if (!checkAdminPassword(password)) {
-    return NextResponse.json({ error: 'La contraseña no es correcta.' }, { status: 401 });
+  if (!checkAdminCredentials(email, password)) {
+    return NextResponse.json({ error: 'El correo o la contraseña no son correctos.' }, { status: 401 });
   }
 
   const response = NextResponse.json({ authenticated: true });

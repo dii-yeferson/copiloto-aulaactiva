@@ -5,8 +5,10 @@ export const ADMIN_COOKIE = 'aulaactiva_admin_session';
 export const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
 
 export function adminAuthConfigured() {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   return Boolean(
-    process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length >= 16
+    email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    && process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length >= 16
     && process.env.ADMIN_SESSION_SECRET && process.env.ADMIN_SESSION_SECRET.length >= 32,
   );
 }
@@ -20,6 +22,17 @@ function secureEqual(left: string, right: string) {
 export function checkAdminPassword(value: string) {
   const expected = process.env.ADMIN_PASSWORD;
   return Boolean(expected && value && secureEqual(value, expected));
+}
+
+export function checkAdminCredentials(email: string, password: string) {
+  const expectedEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const submittedEmail = email.trim().toLowerCase();
+  return Boolean(
+    expectedEmail
+    && submittedEmail
+    && secureEqual(submittedEmail, expectedEmail)
+    && checkAdminPassword(password),
+  );
 }
 
 export function createAdminSession() {

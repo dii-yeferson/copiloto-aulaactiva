@@ -46,10 +46,11 @@ Settings > Environment Variables**, añade los secretos y vuelve a desplegar:
 - **LLM_PROVEEDOR** = `nvidia` (Config; si se omite, el servidor asume NVIDIA).
 - **LLM_MODELO** = `z-ai/glm-5.3-flash` (Config; opcional si se usa el modelo predeterminado).
 - **SUPABASE_SERVICE_ROLE_KEY** = clave privada/secret key del proyecto Supabase **AulaActiva** (**Secret**). Solo se usa en rutas del servidor; nunca la publiques ni reutilices claves de otros proyectos.
+- **ADMIN_EMAIL** = correo autorizado para iniciar sesión en administración (**Secret**).
 - **ADMIN_PASSWORD** = una contraseña larga para el panel de administración (**Secret**).
 - **ADMIN_SESSION_SECRET** = texto aleatorio de al menos 32 caracteres para firmar sesiones (**Secret**).
 
-El panel de administración está en `/admin`, no aparece en la navegación pública y requiere la contraseña. La aplicación
+El panel de administración está en `/admin`, no aparece en la navegación pública y requiere el correo autorizado y la contraseña. La aplicación
 solo conecta a `joounvcfnncpxlurnlbb` (AulaActiva), usando la clave privada del servidor. Sus tablas tienen RLS y no dan
 acceso directo a usuarios anónimos o autenticados. El endpoint del servidor apunta al proyecto dedicado de AulaActiva.
 

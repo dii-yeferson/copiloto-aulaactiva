@@ -33,6 +33,7 @@ function fecha(valor: string) {
 export default function AdminConsole() {
   const [auth, setAuth] = useState<AuthState | null>(null);
   const [comprobando, setComprobando] = useState(true);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [sugerencias, setSugerencias] = useState<Suggestion[]>([]);
   const [mensajes, setMensajes] = useState<ChatMessage[]>([]);
@@ -104,9 +105,10 @@ export default function AdminConsole() {
     setAviso('');
     try {
       const response = await fetch('/api/admin/auth', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }),
       });
       await readJson(response);
+      setEmail('');
       setPassword('');
       setAuth({ configured: true, authenticated: true });
     } catch (e) {
@@ -195,7 +197,9 @@ export default function AdminConsole() {
         <form onSubmit={iniciarSesion} className="vidrio rounded-3xl p-7 shadow-2xl sm:p-9">
           <span className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-200">AulaActiva · Espacio privado</span>
           <h1 className="mt-3 text-2xl font-semibold text-white">Panel de administración</h1>
-          <p className="mt-2 text-sm text-slate-400">Ingresa la contraseña de administrador para continuar.</p>
+          <p className="mt-2 text-sm text-slate-400">Ingresa tu correo autorizado y la contraseña de administrador.</p>
+          <label htmlFor="admin-email" className="mt-6 block text-xs font-medium text-slate-300">Correo administrador</label>
+          <input id="admin-email" type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none focus:border-violet-300/50" required />
           <label htmlFor="admin-password" className="mt-6 block text-xs font-medium text-slate-300">Contraseña</label>
           <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none focus:border-violet-300/50" required />
           <button className="mt-4 w-full rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 px-4 py-3 text-sm font-semibold text-white hover:brightness-110">Entrar al panel</button>
