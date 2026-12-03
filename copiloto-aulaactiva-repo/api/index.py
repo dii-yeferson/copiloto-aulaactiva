@@ -23,7 +23,7 @@ import pulp as pl
 import sqlglot
 from sqlglot import exp
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel, Field
 
 # La documentación de FastAPI queda en /api/py/docs
 app = FastAPI(title='Copiloto AulaActiva', docs_url='/api/py/docs', openapi_url='/api/py/openapi.json')
@@ -210,17 +210,36 @@ def ejecutar(sql):
 
 @app.get('/api/py/preguntas')
 def preguntas():
-    return [dict(id=q['id'], pregunta=q['pregunta']) for q in PREGUNTAS]
+    # El servidor lee Supabase con una clave privada. Si aún no se configuró, mantiene
+    # las preguntas integradas para que las consultas predefinidas sigan disponibles.
+    clave = (os.environ.get('SUPABASE_SERVICE_ROLE_KEY') or os.environ.get('SUPABASE_SECRET_KEY') or '').strip()
+    if not clave:
+        return [dict(id=f"pre-{q['id']}", pregunta=q['pregunta'], query_id=q['id']) for q in PREGUNTAS]
+    try:
+        respuesta = httpx.get(
+            'https://joounvcfnncpxlurnlbb.supabase.co/rest/v1/chat_suggestions',
+            params={'select': 'id,question,query_id', 'is_active': 'eq.true', 'order': 'sort_order.asc,created_at.asc'},
+            headers={'apikey': clave, 'Authorization': f'Bearer {clave}'},
+            timeout=8,
+        )
+        respuesta.raise_for_status()
+        filas = respuesta.json()
+        if isinstance(filas, list):
+            return [dict(id=str(q['id']), pregunta=q['question'], query_id=q.get('query_id'))
+                    for q in filas if isinstance(q, dict) and q.get('id') and q.get('question')]
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        pass
+    return [dict(id=f"pre-{q['id']}", pregunta=q['pregunta'], query_id=q['id']) for q in PREGUNTAS]
 
 
-# --- NVIDIA NIM: admite una clave compartida en Vercel o una clave temporal de la sesión
+# --- NVIDIA NIM: la clave solo se lee del entorno del servidor (Vercel)
 MODELOS_POR_DEFECTO = {'nvidia': 'z-ai/glm-5.3-flash'}
 
 
-def config_llm(proveedor_override=None, modelo_override=None, clave_override=None):
-    proveedor = (proveedor_override or os.environ.get('LLM_PROVEEDOR', 'ninguno')).strip().lower()
-    clave = (clave_override if clave_override is not None else os.environ.get('LLM_API_KEY', '')).strip()
-    modelo = (modelo_override or os.environ.get('LLM_MODELO', '') or MODELOS_POR_DEFECTO.get(proveedor, '')).strip()
+def config_llm():
+    proveedor = os.environ.get('LLM_PROVEEDOR', 'nvidia').strip().lower()
+    clave = os.environ.get('LLM_API_KEY', '').strip()
+    modelo = (os.environ.get('LLM_MODELO', '') or MODELOS_POR_DEFECTO.get(proveedor, '')).strip()
     disponible = proveedor in MODELOS_POR_DEFECTO and bool(clave)
     return disponible, proveedor, modelo, clave
 
@@ -229,6 +248,59 @@ def config_llm(proveedor_override=None, modelo_override=None, clave_override=Non
 def modo():
     disponible, proveedor, modelo, _ = config_llm()
     return dict(ia_disponible=disponible, proveedor=proveedor if disponible else 'ninguno', modelo=modelo if disponible else '')
+
+
+def normalizar_texto_chat(texto):
+    normalizado = unicodedata.normalize('NFKD', texto.lower())
+    sin_tildes = ''.join(c for c in normalizado if not unicodedata.combining(c))
+    return re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9\s]', ' ', sin_tildes)).strip()
+
+
+def responder_mensaje_social(pregunta):
+    texto = normalizar_texto_chat(pregunta)
+    saludos = {
+        'hola', 'holi', 'hey', 'hi', 'buenas', 'buenos dias', 'buenas tardes',
+        'buenas noches', 'que tal', 'hola que tal', 'como estas', 'hola como estas',
+        'como te va', 'hola como te va',
+    }
+    agradecimientos = {'gracias', 'muchas gracias', 'te agradezco', 'gracias por tu ayuda'}
+    ayuda = {
+        'ayuda', 'que puedes hacer', 'que puedo preguntar', 'como me puedes ayudar',
+        'como funciona el chat', 'que es aulaactiva', 'para que sirve esta aplicacion',
+        'para que sirve este aplicativo',
+    }
+
+    if texto in saludos:
+        if 'como estas' in texto or 'como te va' in texto:
+            respuesta = '¡Todo bien, gracias! Soy el asistente de AulaActiva. Puedo ayudarte a revisar suscriptores, tutorías, planificación y control del servicio. ¿Qué te gustaría consultar?'
+        else:
+            respuesta = '¡Hola! Bienvenido a Copiloto AulaActiva. Puedo ayudarte con suscriptores, demanda de tutorías, planificación y control del servicio. ¿Qué te gustaría revisar?'
+    elif texto in agradecimientos:
+        respuesta = '¡Con gusto! Si quieres, seguimos revisando los datos de AulaActiva o te ayudo a encontrar otra cifra.'
+    elif texto in ayuda:
+        respuesta = 'Puedo responder preguntas sobre suscriptores, riesgo de renovación, solicitudes de tutoría, capacidad, presupuesto y atención del servicio. También puedes elegir una de las preguntas sugeridas.'
+    else:
+        return None
+
+    return dict(
+        modo='conversacion', respuesta=respuesta, valido=True, categoria='conversacion',
+        motivo='', sql='', columnas=[], filas=[],
+    )
+
+
+def resumir_resultado_chat(resultado):
+    if not resultado.get('valido'):
+        return 'No ejecuté esa consulta porque no pasó la validación de solo lectura.'
+    columnas = resultado.get('columnas', [])
+    filas = resultado.get('filas', [])
+    if not filas:
+        return 'No encontré resultados para esa consulta en los datos disponibles.'
+    if len(filas) == 1 and len(columnas) == 1:
+        return f"El resultado es {filas[0][0]}."
+    if len(filas) == 1:
+        detalle = ', '.join(f'{columna}: {valor}' for columna, valor in zip(columnas, filas[0]))
+        return f'Encontré un resultado: {detalle}.'
+    return f'Encontré {len(filas)} filas que responden a tu pregunta. Te dejo el detalle en la tabla; puedes pedirme que lo acote por área o periodo.'
 
 
 def contexto_llm():
@@ -277,9 +349,6 @@ class Consulta(BaseModel):
     modo: str = 'predefinida'
     id: int | None = None
     pregunta: str | None = Field(default=None, max_length=2000)
-    proveedor: str | None = Field(default=None, max_length=32)
-    modelo: str | None = Field(default=None, max_length=120)
-    api_key: SecretStr | None = None
     historial: list[TurnoContexto] = Field(default_factory=list, max_items=8)
 
 
@@ -291,14 +360,12 @@ def consulta(c: Consulta):
             raise HTTPException(404, 'pregunta no encontrada')
         return dict(pregunta=q['pregunta'], modo='predefinida', **ejecutar(q['sql']))
     if c.modo == 'ia':
-        if c.proveedor and c.proveedor.strip().lower() not in MODELOS_POR_DEFECTO:
-            raise HTTPException(400, 'El proveedor seleccionado no es compatible.')
-        clave_temporal = c.api_key.get_secret_value() if c.api_key is not None else None
-        if clave_temporal is not None and len(clave_temporal) > 512:
-            raise HTTPException(400, 'La clave API excede el tamaño permitido.')
-        disponible, proveedor, modelo, clave = config_llm(c.proveedor, c.modelo, clave_temporal)
+        respuesta_social = responder_mensaje_social((c.pregunta or '').strip())
+        if respuesta_social is not None:
+            return dict(pregunta=c.pregunta, **respuesta_social)
+        disponible, proveedor, modelo, clave = config_llm()
         if not disponible:
-            raise HTTPException(400, 'Configura un proveedor y una clave API para activar la pregunta libre.')
+            raise HTTPException(503, 'El asistente de datos no está disponible en este momento. Puedes elegir una pregunta sugerida.')
         if not (c.pregunta or '').strip():
             raise HTTPException(400, 'escriba una pregunta')
         if not re.fullmatch(r'[a-zA-Z0-9._:/-]{1,120}', modelo):
@@ -321,5 +388,6 @@ def consulta(c: Consulta):
         except Exception as exc:
             raise HTTPException(502, 'NVIDIA devolvió una respuesta que no se pudo procesar.') from exc
         # El SQL del modelo pasa por el MISMO validador antes de ejecutarse
-        return dict(pregunta=c.pregunta, modo='ia', **ejecutar(sql))
+        resultado = ejecutar(sql)
+        return dict(pregunta=c.pregunta, modo='ia', respuesta=resumir_resultado_chat(resultado), **resultado)
     raise HTTPException(400, 'modo no válido')

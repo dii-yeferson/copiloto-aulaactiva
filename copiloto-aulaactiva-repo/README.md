@@ -37,22 +37,26 @@ npm run dev          # Next.js en http://localhost:3000 y FastAPI en el puerto 8
 pytest api/tests     # pruebas del plan y del validador
 ```
 
-## Modo IA (opcional)
+## IA, panel privado y almacenamiento
 
-Sin clave, el producto funciona con las preguntas predefinidas. Para probar preguntas libres con una clave propia,
-pulsa **Configurar NVIDIA**; la clave solo vive en la memoria de esa página y se envía al servidor al consultar.
+La clave de NVIDIA solo se lee en el servidor. No hay formulario público para pegar claves. En **Vercel > Project >
+Settings > Environment Variables**, añade los secretos y vuelve a desplegar:
 
-Para que **todos los visitantes** usen una clave compartida, el administrador del proyecto debe añadir estas variables
-en **Vercel > Project > Settings > Environment Variables** y redeplegar:
+- **LLM_API_KEY** = clave de NVIDIA API Catalog (**Secret**).
+- **LLM_PROVEEDOR** = `nvidia` (Config; si se omite, el servidor asume NVIDIA).
+- **LLM_MODELO** = `z-ai/glm-5.3-flash` (Config; opcional si se usa el modelo predeterminado).
+- **SUPABASE_SERVICE_ROLE_KEY** = clave privada/secret key del proyecto Supabase **AulaActiva** (**Secret**). Solo se usa en rutas del servidor; nunca la publiques ni reutilices claves de otros proyectos.
+- **ADMIN_PASSWORD** = una contraseña larga para el panel de administración (**Secret**).
+- **ADMIN_SESSION_SECRET** = texto aleatorio de al menos 32 caracteres para firmar sesiones (**Secret**).
 
-- **LLM_PROVEEDOR** = **nvidia** (tipo Config)
-- **LLM_MODELO** = **z-ai/glm-5.3-flash** (tipo Config; se puede cambiar por otro modelo habilitado en NVIDIA)
-- **LLM_API_KEY** = la clave de NVIDIA API Catalog (tipo Secret; nunca se sube a GitHub)
+El panel de administración está en `/admin`, no aparece en la navegación pública y requiere la contraseña. La aplicación
+solo conecta a `joounvcfnncpxlurnlbb` (AulaActiva), usando la clave privada del servidor. Sus tablas tienen RLS y no dan
+acceso directo a usuarios anónimos o autenticados. El endpoint del servidor apunta al proyecto dedicado de AulaActiva.
 
-Selecciona el entorno **Production** para el sitio público. La clave compartida queda en el servidor y los visitantes no
-tienen que pegarla. Sus consultas consumen el uso asociado a la cuenta NVIDIA de esa clave, así que revisa los límites
-y las condiciones de uso antes de abrir el acceso a todos. El SQL generado por NVIDIA sigue pasando por el validador de
-solo lectura antes de ejecutarse.
+El público puede usar las preguntas guardadas sin una clave NVIDIA. Las preguntas nuevas que se agreguen desde el panel
+requieren que la IA esté disponible. En el chat, guardar preguntas es opcional: si la persona lo activa, el administrador
+puede revisar esa pregunta y su respuesta durante un máximo de 30 días; no se guarda su nombre ni dirección IP.
+El SQL generado por NVIDIA sigue pasando por el validador de solo lectura antes de ejecutarse.
 
 ## Desplegar en Vercel
 
