@@ -264,10 +264,19 @@ def responder_mensaje_social(pregunta):
         'como te va', 'hola como te va',
     }
     agradecimientos = {'gracias', 'muchas gracias', 'te agradezco', 'gracias por tu ayuda'}
+    proposito = {
+        'para que sirve esta aplicacion', 'para que sirve este aplicativo',
+        'para que sirve la aplicacion', 'para que sirve esta app',
+        'cual es el objetivo de esta aplicacion', 'cual es el objetivo del proyecto',
+        'para que es este proyecto', 'que problema resuelve este proyecto',
+    }
+    identidad = {
+        'que es aulaactiva', 'que es copiloto aulaactiva', 'que es esta aplicacion',
+        'que es este aplicativo', 'que es este proyecto',
+    }
     ayuda = {
         'ayuda', 'que puedes hacer', 'que puedo preguntar', 'como me puedes ayudar',
-        'como funciona el chat', 'que es aulaactiva', 'para que sirve esta aplicacion',
-        'para que sirve este aplicativo',
+        'como funciona el chat', 'como funciona esta aplicacion', 'que puedo consultar',
     }
 
     if texto in saludos:
@@ -277,8 +286,21 @@ def responder_mensaje_social(pregunta):
             respuesta = '¡Hola! Bienvenido a Copiloto AulaActiva. Puedo ayudarte con suscriptores, demanda de tutorías, planificación y control del servicio. ¿Qué te gustaría revisar?'
     elif texto in agradecimientos:
         respuesta = '¡Con gusto! Si quieres, seguimos revisando los datos de AulaActiva o te ayudo a encontrar otra cifra.'
+    elif texto in proposito:
+        respuesta = ('Copiloto AulaActiva convierte el análisis del Colab en una herramienta para decidir a quién ofrecer '
+                     'acompañamiento y cómo distribuir las horas de tutoría de noviembre de 2026. Reúne indicadores de '
+                     'riesgo de renovación, demanda y capacidad, y permite consultar esas cifras en lenguaje natural. '
+                     'La recomendación requiere revisión humana: el efecto del acompañamiento es un supuesto que debe '
+                     'validarse con un piloto.')
+    elif texto in identidad:
+        respuesta = ('Es el tablero analítico y asistente de datos del proyecto AulaActiva. Resume el análisis del Colab '
+                     'sobre renovación, demanda de tutorías y operación, y ayuda a explorar sus resultados. Trabaja con '
+                     'el corte de noviembre de 2026; no es el sistema transaccional de matrículas ni reemplaza la '
+                     'decisión del equipo académico.')
     elif texto in ayuda:
-        respuesta = 'Puedo responder preguntas sobre suscriptores, riesgo de renovación, solicitudes de tutoría, capacidad, presupuesto y atención del servicio. También puedes elegir una de las preguntas sugeridas.'
+        respuesta = ('Puedes explorar suscriptores y riesgo de renovación, demanda y capacidad de tutorías, presupuesto, '
+                     'control del servicio y políticas vigentes. También puedo explicarte el propósito del proyecto. '
+                     'Los datos corresponden al corte de noviembre de 2026.')
     else:
         return None
 

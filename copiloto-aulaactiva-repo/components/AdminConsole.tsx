@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 
 type Suggestion = {
   id: string;
@@ -43,6 +43,27 @@ export default function AdminConsole() {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
+  const [filtroChat, setFiltroChat] = useState('');
+
+  const conversaciones = useMemo(() => {
+    const grupos = new Map<string, ChatMessage[]>();
+    for (const mensaje of mensajes) {
+      const lista = grupos.get(mensaje.conversation_id) || [];
+      lista.push(mensaje);
+      grupos.set(mensaje.conversation_id, lista);
+    }
+    return [...grupos.entries()].map(([id, items]) => ({
+      id,
+      mensajes: items.sort((a, b) => a.created_at.localeCompare(b.created_at)),
+    })).sort((a, b) => b.mensajes.at(-1)!.created_at.localeCompare(a.mensajes.at(-1)!.created_at));
+  }, [mensajes]);
+
+  const conversacionesVisibles = useMemo(() => {
+    const filtro = filtroChat.trim().toLocaleLowerCase('es-PE');
+    if (!filtro) return conversaciones;
+    return conversaciones.filter((conversacion) => conversacion.mensajes.some((mensaje) =>
+      `${mensaje.question} ${mensaje.answer}`.toLocaleLowerCase('es-PE').includes(filtro)));
+  }, [conversaciones, filtroChat]);
 
   const cargarDatos = useCallback(async () => {
     setCargando(true);
@@ -158,16 +179,11 @@ export default function AdminConsole() {
   if (!auth?.configured) {
     return (
       <main className="mx-auto max-w-xl py-12">
-        <section className="rounded-3xl border border-white/10 bg-[#111018] p-7 shadow-2xl sm:p-9">
+        <section className="vidrio rounded-3xl p-7 shadow-2xl sm:p-9">
           <span className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-200">AulaActiva · Administración</span>
-          <h1 className="mt-3 text-2xl font-semibold text-white">Falta preparar el acceso privado</h1>
-          <p className="mt-3 text-sm leading-relaxed text-slate-300">Añade estas variables como secretos en Vercel y vuelve a desplegar. No las pegues en el chat ni en GitHub.</p>
-          <ul className="mt-5 space-y-2 rounded-2xl border border-white/10 bg-black/20 p-4 font-mono text-xs text-violet-100">
-            <li>ADMIN_PASSWORD</li>
-            <li>ADMIN_SESSION_SECRET</li>
-            <li>SUPABASE_SERVICE_ROLE_KEY</li>
-          </ul>
-          <p className="mt-4 text-xs text-slate-500">La URL de base ya está asociada al proyecto separado de AulaActiva. La clave de NVIDIA permanece en el servidor.</p>
+          <h1 className="mt-3 text-2xl font-semibold text-white">Panel temporalmente cerrado</h1>
+          <p className="mt-3 text-sm leading-relaxed text-slate-300">La administración debe completar la configuración segura del servidor en Vercel. Cuando esté lista, esta pantalla mostrará el acceso privado.</p>
+          <p className="mt-5 rounded-2xl border border-white/[0.08] bg-black/15 p-4 text-xs leading-relaxed text-slate-400">Por seguridad, esta pantalla no revela nombres de variables, contraseñas ni claves de servicio.</p>
         </section>
       </main>
     );
@@ -176,7 +192,7 @@ export default function AdminConsole() {
   if (!auth.authenticated) {
     return (
       <main className="mx-auto max-w-md py-14">
-        <form onSubmit={iniciarSesion} className="rounded-3xl border border-white/10 bg-[#111018] p-7 shadow-2xl sm:p-9">
+        <form onSubmit={iniciarSesion} className="vidrio rounded-3xl p-7 shadow-2xl sm:p-9">
           <span className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-200">AulaActiva · Espacio privado</span>
           <h1 className="mt-3 text-2xl font-semibold text-white">Panel de administración</h1>
           <p className="mt-2 text-sm text-slate-400">Ingresa la contraseña de administrador para continuar.</p>
@@ -191,7 +207,7 @@ export default function AdminConsole() {
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 py-5">
-      <header className="flex flex-wrap items-end justify-between gap-4 rounded-3xl border border-white/10 bg-[#111018] p-6 sm:p-8">
+      <header className="flex flex-wrap items-end justify-between gap-4 vidrio rounded-3xl p-6 sm:p-8">
         <div>
           <span className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-200">AulaActiva · Solo administrador</span>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Centro de control</h1>
@@ -203,25 +219,25 @@ export default function AdminConsole() {
       {(error || aviso) && <p role={error ? 'alert' : 'status'} className={'rounded-xl border p-3 text-sm ' + (error ? 'border-red-300/20 bg-red-300/5 text-red-100' : 'border-emerald-300/20 bg-emerald-300/5 text-emerald-100')}>{error || aviso}</p>}
 
       <section className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-white/10 bg-[#111018] p-5">
+        <div className="vidrio rounded-2xl p-5">
           <p className="text-xs uppercase tracking-wide text-slate-500">Asistente NVIDIA</p>
           <p className="mt-2 text-lg font-semibold text-white">{ia?.ia_disponible ? 'Conectado' : 'Sin configurar'}</p>
-          <p className="mt-1 text-xs text-slate-400">{ia?.ia_disponible ? ia.modelo || 'Modelo del servidor' : 'Revisa LLM_API_KEY y LLM_PROVEEDOR en Vercel.'}</p>
+          <p className="mt-1 text-xs text-slate-400">{ia?.ia_disponible ? ia.modelo || 'Modelo del servidor' : 'La conexión requiere revisión de configuración del servidor.'}</p>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[#111018] p-5">
+        <div className="vidrio rounded-2xl p-5">
           <p className="text-xs uppercase tracking-wide text-slate-500">Sugerencias</p>
           <p className="mt-2 text-lg font-semibold text-white">{sugerencias.filter((s) => s.is_active).length} activas</p>
           <p className="mt-1 text-xs text-slate-400">El público solo ve las que están activadas.</p>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[#111018] p-5">
+        <div className="vidrio rounded-2xl p-5">
           <p className="text-xs uppercase tracking-wide text-slate-500">Registro consentido</p>
-          <p className="mt-2 text-lg font-semibold text-white">{mensajes.length} consultas</p>
-          <p className="mt-1 text-xs text-slate-400">Hasta 30 días · sin nombre ni dirección IP.</p>
+          <p className="mt-2 text-lg font-semibold text-white">{conversaciones.length} conversaciones</p>
+          <p className="mt-1 text-xs text-slate-400">{mensajes.length} consultas recientes · tope de 200.</p>
         </div>
       </section>
 
       <div className="grid items-start gap-5 lg:grid-cols-[0.9fr_1.1fr]">
-        <section className="rounded-3xl border border-white/10 bg-[#111018] p-5 sm:p-6">
+        <section className="vidrio rounded-3xl p-5 sm:p-6">
           <div>
             <h2 className="text-lg font-semibold text-white">Preguntas sugeridas</h2>
             <p className="mt-1 text-xs text-slate-400">Las nuevas preguntas libres usan la conexión de IA configurada en Vercel.</p>
@@ -260,21 +276,42 @@ export default function AdminConsole() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-[#111018] p-5 sm:p-6">
+        <section className="vidrio rounded-3xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><h2 className="text-lg font-semibold text-white">Preguntas de usuarios</h2><p className="mt-1 text-xs text-slate-400">Solo aparecen si activaron voluntariamente el registro en el chat.</p></div>
+            <div><h2 className="text-lg font-semibold text-white">Historial compartido</h2><p className="mt-1 text-xs text-slate-400">Conversaciones agrupadas · solo con consentimiento.</p></div>
             <button type="button" onClick={() => void cargarDatos()} disabled={cargando} className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5 disabled:opacity-50">{cargando ? 'Actualizando…' : 'Actualizar'}</button>
           </div>
-          <p className="mt-3 rounded-xl border border-violet-300/10 bg-violet-300/[0.04] p-3 text-[11px] leading-relaxed text-slate-400">Las consultas se eliminan al cumplir 30 días. No se guardan nombres ni direcciones IP. La clave de NVIDIA no se muestra ni se edita desde este panel.</p>
+          <p className="mt-3 rounded-xl border border-violet-200/10 bg-violet-300/[0.04] p-3 text-[11px] leading-relaxed text-slate-400">Se elimina a los 30 días. El panel carga hasta 200 consultas recientes. No guarda nombres ni direcciones IP; la clave NVIDIA no se muestra ni se modifica aquí.</p>
+          <label htmlFor="filtro-conversaciones" className="sr-only">Buscar en el historial compartido</label>
+          <input id="filtro-conversaciones" value={filtroChat} onChange={(evento) => setFiltroChat(evento.target.value)} placeholder="Buscar en preguntas y respuestas…" className="mt-3 w-full rounded-xl border border-white/[0.09] bg-black/20 px-3 py-2.5 text-xs text-white outline-none placeholder:text-slate-600 focus:border-violet-200/25" />
           <div className="mt-4 space-y-3">
-            {mensajes.map((mensaje) => (
-              <article key={mensaje.id} className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500"><time dateTime={mensaje.created_at}>{fecha(mensaje.created_at)}</time><span className="rounded-full border border-white/10 px-2 py-0.5">{mensaje.mode === 'predefinida' ? 'Sugerida' : mensaje.mode === 'conversacion' ? 'Conversación' : 'IA'}</span></div>
-                <p className="mt-3 text-sm font-medium text-white">{mensaje.question}</p>
-                {mensaje.answer && <details className="mt-2"><summary className="cursor-pointer text-xs text-violet-200/80">Ver respuesta</summary><p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-slate-400">{mensaje.answer}</p></details>}
-              </article>
-            ))}
-            {!mensajes.length && <p className="rounded-xl border border-dashed border-white/10 p-5 text-center text-sm text-slate-500">Todavía no hay preguntas consentidas.</p>}
+            {conversacionesVisibles.map((conversacion) => {
+              const primeraPregunta = conversacion.mensajes.find((mensaje) => mensaje.question)?.question || 'Conversación';
+              const ultimaFecha = conversacion.mensajes.at(-1)?.created_at || '';
+              return (
+                <details key={conversacion.id} className="group rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
+                  <summary className="cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="line-clamp-2 text-xs font-medium leading-relaxed text-slate-200">{primeraPregunta}</p>
+                        <p className="mt-1.5 text-[10px] text-slate-500">{ultimaFecha ? fecha(ultimaFecha) : 'Fecha no disponible'} · {conversacion.mensajes.length} preguntas</p>
+                      </div>
+                      <span aria-hidden="true" className="shrink-0 text-xs text-violet-200 transition group-open:rotate-180">⌄</span>
+                    </div>
+                  </summary>
+                  <div className="mt-3 space-y-2 border-t border-white/[0.07] pt-3">
+                    {conversacion.mensajes.map((mensaje) => (
+                      <article key={mensaje.id} className="rounded-xl border border-white/[0.06] bg-black/15 p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500"><time dateTime={mensaje.created_at}>{fecha(mensaje.created_at)}</time><span>{mensaje.mode === 'predefinida' ? 'Consulta guiada' : mensaje.mode === 'conversacion' ? 'Conversación' : 'Asistente IA'}</span></div>
+                        <p className="mt-2 text-xs font-medium text-white">{mensaje.question}</p>
+                        {mensaje.answer && <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-slate-400">{mensaje.answer}</p>}
+                      </article>
+                    ))}
+                  </div>
+                </details>
+              );
+            })}
+            {!conversacionesVisibles.length && <p className="rounded-xl border border-dashed border-white/10 p-5 text-center text-sm text-slate-500">{filtroChat ? 'No hay coincidencias en el historial.' : 'Todavía no hay conversaciones compartidas.'}</p>}
           </div>
         </section>
       </div>

@@ -4,8 +4,8 @@
 
 @layer base {
   *, ::before, ::after { border-color: rgba(255, 255, 255, 0.1); }
-  html { color-scheme: dark; }
-  body { overflow-x: hidden; background: #07040d; font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif; }
+  html { color-scheme: dark; scroll-behavior: smooth; }
+  body { overflow-x: hidden; background: #080710; font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif; }
   select, input, textarea { color: #f1f5f9; }
   select option { background: #1a1029; }
   input[type='range'] { accent-color: #a78bfa; }
@@ -16,18 +16,22 @@
 .fondo-brillos {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(40rem 28rem at 85% -5%, rgba(139, 92, 246, 0.28), transparent 70%),
-    radial-gradient(30rem 22rem at 0% 35%, rgba(217, 70, 239, 0.14), transparent 70%),
-    radial-gradient(28rem 20rem at 70% 105%, rgba(251, 191, 36, 0.10), transparent 70%);
+    radial-gradient(40rem 28rem at 85% -5%, rgba(139, 92, 246, 0.18), transparent 70%),
+    radial-gradient(30rem 22rem at 0% 35%, rgba(217, 70, 239, 0.08), transparent 70%),
+    radial-gradient(28rem 20rem at 70% 105%, rgba(251, 191, 36, 0.045), transparent 70%);
 }
 
 /* Tarjeta de vidrio esmerilado */
 .vidrio {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 50px -20px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.022));
+  border: 1px solid rgba(255, 255, 255, 0.095);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.055) inset, 0 18px 44px -28px rgba(0, 0, 0, 0.75);
 }
+
+:focus-visible { outline: 2px solid rgba(196, 181, 253, 0.95); outline-offset: 3px; }
+::selection { color: #fff; background: rgba(139, 92, 246, 0.5); }
 
 /* Esfera 3D hecha con CSS (para las pestañas sin imagen) */
 .orbe {
@@ -49,7 +53,7 @@
 .aparecer-3 { animation: aparecer 0.7s cubic-bezier(.2,.7,.2,1) 0.24s both; }
 .flotar { animation: flotar 12s ease-in-out infinite; }
 .flotar-suave { animation: flotar-suave 7s ease-in-out infinite; }
-main section, main .tarjeta { animation: aparecer 0.6s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
-  .aparecer, .aparecer-2, .aparecer-3, .flotar, .flotar-suave, main section, main .tarjeta { animation: none; }
+  html { scroll-behavior: auto; }
+  .aparecer, .aparecer-2, .aparecer-3, .flotar, .flotar-suave { animation: none; }
 }
