@@ -34,12 +34,12 @@ export default function Simulador({ cartera, umbralColab }: { cartera: Sus[]; um
           <input type="range" min={0} max={0.6} step={0.01} value={umbral} onChange={(e) => setUmbral(+e.target.value)} className="w-full" />
         </label>
         <label className="text-sm">Efecto del contacto en la renovación
-          <select value={efecto} onChange={(e) => setEfecto(+e.target.value)} className="mt-1 w-full rounded border p-1">
+          <select value={efecto} onChange={(e) => setEfecto(+e.target.value)} className="mt-1 w-full rounded-full border border-white/15 bg-white/5 px-3 py-1">
             <option value={0}>0 (bajo)</option><option value={0.02}>0,02 (medio)</option><option value={0.06}>0,06 (alto)</option>
           </select>
         </label>
         <label className="text-sm">Costo por contacto (S/)
-          <input type="number" min={0} step={0.5} value={coste} onChange={(e) => setCoste(+e.target.value)} className="mt-1 w-full rounded border p-1" />
+          <input type="number" min={0} step={0.5} value={coste} onChange={(e) => setCoste(+e.target.value)} className="mt-1 w-full rounded-full border border-white/15 bg-white/5 px-3 py-1" />
         </label>
       </div>
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">

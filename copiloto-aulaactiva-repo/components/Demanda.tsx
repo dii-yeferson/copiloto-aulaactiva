@@ -19,7 +19,7 @@ export default function Demanda({ historia, semanasPlan, planSemanal, p10, p90 }
   ];
   return (
     <div>
-      <select value={area} onChange={(e) => setArea(e.target.value)} className="mb-3 rounded border p-1 text-sm">
+      <select value={area} onChange={(e) => setArea(e.target.value)} className="mb-3 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm">
         {AREAS.map((a) => <option key={a}>{a}</option>)}
       </select>
       <Pronostico datos={datos as any} />

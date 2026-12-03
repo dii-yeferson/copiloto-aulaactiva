@@ -38,7 +38,7 @@ export default function Plan() {
     <div>
       <div className="mb-4 grid gap-4 md:grid-cols-4">
         <label className="text-sm">Efecto del contacto
-          <select value={efecto} onChange={(e) => setEfecto(+e.target.value)} className="mt-1 w-full rounded border p-1">
+          <select value={efecto} onChange={(e) => setEfecto(+e.target.value)} className="mt-1 w-full rounded-full border border-white/15 bg-white/5 px-3 py-1">
             <option value={0}>0 (bajo)</option><option value={0.02}>0,02 (medio)</option><option value={0.06}>0,06 (alto)</option>
           </select>
         </label>
@@ -52,12 +52,12 @@ export default function Plan() {
           <input type="range" min={5000} max={15000} step={500} value={presupuesto} onChange={(e) => setPresupuesto(+e.target.value)} className="w-full" />
         </label>
       </div>
-      <button onClick={calcular} disabled={cargando} className="mb-4 rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50">
+      <button onClick={calcular} disabled={cargando} className="mb-4 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-500 shadow-[0_0_24px_rgba(167,139,250,0.45)] px-4 py-2 text-white disabled:opacity-50">
         {cargando ? 'Calculando…' : 'Calcular plan'}
       </button>
-      {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="mb-4 rounded bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
       {resp && !o && (
-        <p className="mb-4 rounded bg-amber-50 p-3 text-sm text-amber-800">
+        <p className="mb-4 rounded bg-amber-400/10 p-3 text-sm text-amber-200">
           Estado del solver: <b>{resp.estado}</b>. Con estos supuestos no existe un plan que cumpla todas las restricciones
           (por ejemplo, el presupuesto no alcanza para la reserva mínima de cada área). No se muestra ningún resultado como óptimo.
         </p>
