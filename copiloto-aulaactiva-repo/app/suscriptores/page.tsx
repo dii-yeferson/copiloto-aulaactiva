@@ -17,7 +17,7 @@ export default function Suscriptores() {
 
   return (
     <div>
-      <Encabezado semana="Semana 9 · Analítica de clientes" titulo="¿Qué suscriptores están en riesgo y cuánto vale acompañarlos?"
+      <Encabezado imagen="/img/suscriptores.webp" semana="Semana 9 · Analítica de clientes" titulo="¿Qué suscriptores están en riesgo y cuánto vale acompañarlos?"
         pregunta="Probabilidad de no renovar en noviembre, valor a seis meses y simulador de la campaña de acompañamiento." />
 
       <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
