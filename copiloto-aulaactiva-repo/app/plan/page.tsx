@@ -8,7 +8,7 @@ export default function PaginaPlan() {
   const restr = Object.entries(o.politica.restricciones_bruto).map(([r, ok]) => ({ restricción: r, 'política actual sin ajustar': ok ? 'cumple' : 'VIOLA' }));
   return (
     <div>
-      <Encabezado semana="Semana 11 · Optimización" titulo="¿Cómo repartimos tutorías y acompañamiento en noviembre?"
+      <Encabezado imagen="/img/plan.webp" semana="Semana 11 · Optimización" titulo="¿Cómo repartimos tutorías y acompañamiento en noviembre?"
         pregunta="La API resuelve en vivo el modelo entero de PuLP del Colab y lo compara con la política actual." />
 
       <Seccion titulo="Calcular el plan">
