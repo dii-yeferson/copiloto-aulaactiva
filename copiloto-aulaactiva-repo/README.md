@@ -16,6 +16,16 @@ Aplicación de analítica para apoyar decisiones de renovación, tutorías y ate
 | Gobierno y calidad | Documenta datos, linaje, controles, brechas y límites de uso. |
 | Asistente de datos | Responde preguntas sociales y consulta los datos con SQL de solo lectura. Incluye dictado por voz y un historial guardado en el navegador. |
 
+## Interfaz
+
+Una sola página (`app/page.tsx` → `components/Dashboard.tsx`) con tres zonas: menú lateral (`MenuLateral`), barra superior
+(`BarraSuperior`) con la vista activa y el asistente (`AgentChat`) a la derecha. La vista activa vive en el hash de la URL
+(`/#resumen`, `/#riesgo`, `/#suscriptor/AA-xxxxx`, `/#asistente`, `/#plan`, `/#control`, `/#demanda`, `/#gobierno`); las rutas
+antiguas (`/plan`, `/control`, …) redirigen a su vista. Stack visual: Tailwind CSS v4 (tokens en `@theme` de
+`app/globals.css`), framer-motion y Recharts; iconos SVG propios en `components/Iconos.tsx`.
+
+Presentación del proyecto: [`docs/PRESENTACION.md`](docs/PRESENTACION.md).
+
 ## Cómo leer las recomendaciones
 
 - El plan base propone **480 sesiones en 240 horas**, con un gasto de tutorías de **S/ 11,740** frente a un límite de **S/ 12,000**.

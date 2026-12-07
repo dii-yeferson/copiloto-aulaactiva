@@ -29,20 +29,20 @@ export default function Simulador({ cartera, umbralColab }: { cartera: Sus[]; um
 
   return (
     <div>
-      <div className="mb-4 grid gap-4 md:grid-cols-3">
-        <label className="text-sm">Umbral de probabilidad: <b>{umbral.toFixed(2)}</b>
-          <input type="range" min={0} max={0.6} step={0.01} value={umbral} onChange={(e) => setUmbral(+e.target.value)} className="w-full" />
+      <div className="mb-4 grid gap-3 md:grid-cols-3">
+        <label className="vidrio-suave block p-3.5 text-sm text-white/70">Umbral de probabilidad: <b className="tabular">{umbral.toFixed(2)}</b>
+          <input type="range" min={0} max={0.6} step={0.01} value={umbral} onChange={(e) => setUmbral(+e.target.value)} className="deslizador mt-3" />
         </label>
-        <label className="text-sm">Efecto del contacto en la renovación
-          <select value={efecto} onChange={(e) => setEfecto(+e.target.value)} className="mt-1 w-full rounded-full border border-white/15 bg-white/5 px-3 py-1">
+        <label className="vidrio-suave block p-3.5 text-sm text-white/70">Efecto del contacto en la renovación
+          <select value={efecto} onChange={(e) => setEfecto(+e.target.value)} className="mt-2 w-full rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 text-white outline-none">
             <option value={0}>0 (bajo)</option><option value={0.02}>0,02 (medio)</option><option value={0.06}>0,06 (alto)</option>
           </select>
         </label>
-        <label className="text-sm">Costo por contacto (S/)
-          <input type="number" min={0} step={0.5} value={coste} onChange={(e) => setCoste(+e.target.value)} className="mt-1 w-full rounded-full border border-white/15 bg-white/5 px-3 py-1" />
+        <label className="vidrio-suave block p-3.5 text-sm text-white/70">Costo por contacto (S/)
+          <input type="number" min={0} step={0.5} value={coste} onChange={(e) => setCoste(+e.target.value)} className="mt-2 w-full rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 text-white outline-none" />
         </label>
       </div>
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="mb-4 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))]">
         <Tarjeta titulo="Suscriptores contactados" valor={num(actual.contactos)} />
         <Tarjeta titulo="Costo de la campaña" valor={soles(actual.coste)} />
         <Tarjeta titulo="Valor retenido esperado (6 meses)" valor={soles(actual.valor)} />
@@ -50,13 +50,13 @@ export default function Simulador({ cartera, umbralColab }: { cartera: Sus[]; um
       </div>
       <ResponsiveContainer width="100%" height={280}>
         <LineChart data={curva} margin={{ top: 10, right: 20, left: 10, bottom: 10 }}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="umbral" type="number" domain={[0, 0.6]} tickFormatter={(v) => v.toFixed(2)} />
-          <YAxis tickFormatter={(v) => num(v)} />
-          <Tooltip formatter={(v: number) => soles(v)} labelFormatter={(v) => `umbral ${Number(v).toFixed(2)}`} />
-          <Line isAnimationActive={false} type="monotone" dataKey="neto" name="beneficio neto" stroke="#2563eb" dot={false} />
-          <ReferenceLine x={mejor.umbral} stroke="#16a34a" label={{ value: `mejor ${mejor.umbral.toFixed(2)}`, fill: '#16a34a', fontSize: 12 }} />
-          <ReferenceLine x={umbral} stroke="#ea580c" strokeDasharray="4 4" />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
+          <XAxis dataKey="umbral" type="number" domain={[0, 0.6]} tick={{ fontSize: 11, fill: 'rgba(235,235,245,0.45)' }} tickFormatter={(v) => v.toFixed(2)} />
+          <YAxis tick={{ fontSize: 11, fill: 'rgba(235,235,245,0.45)' }} tickFormatter={(v) => num(v)} />
+          <Tooltip contentStyle={{ background: 'rgba(21,16,31,0.94)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16 }} formatter={(v: number) => soles(v)} labelFormatter={(v) => `umbral ${Number(v).toFixed(2)}`} />
+          <Line isAnimationActive={false} type="monotone" dataKey="neto" name="beneficio neto" stroke="#a78bfa" strokeWidth={2} dot={false} />
+          <ReferenceLine x={mejor.umbral} stroke="#34d399" label={{ value: `mejor ${mejor.umbral.toFixed(2)}`, fill: '#16a34a', fontSize: 12 }} />
+          <ReferenceLine x={umbral} stroke="#fbbf24" strokeDasharray="4 4" />
         </LineChart>
       </ResponsiveContainer>
       <Lectura>

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Pronostico } from '@/components/graficos';
 import { AREAS } from '@/lib/formato';
+import { Selector } from '@/components/ui';
 
 type Hist = { semanas: string[]; solicitado: (number | null)[]; atendido: (number | null)[] };
 
@@ -19,9 +20,7 @@ export default function Demanda({ historia, semanasPlan, planSemanal, p10, p90 }
   ];
   return (
     <div>
-      <select value={area} onChange={(e) => setArea(e.target.value)} className="mb-3 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm">
-        {AREAS.map((a) => <option key={a}>{a}</option>)}
-      </select>
+      <div className="mb-3"><Selector etiqueta="Área" valor={area} opciones={AREAS} onCambio={setArea} /></div>
       <Pronostico datos={datos as any} />
     </div>
   );

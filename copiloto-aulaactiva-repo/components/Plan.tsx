@@ -36,35 +36,35 @@ export default function Plan() {
 
   return (
     <div>
-      <div className="mb-4 grid gap-4 md:grid-cols-4">
-        <label className="text-sm">Efecto del contacto
-          <select value={efecto} onChange={(e) => setEfecto(+e.target.value)} className="mt-1 w-full rounded-full border border-white/15 bg-white/5 px-3 py-1">
+      <div className="mb-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
+        <label className="vidrio-suave block p-3.5 text-sm text-white/70">Efecto del contacto
+          <select value={efecto} onChange={(e) => setEfecto(+e.target.value)} className="mt-2 w-full rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 text-white outline-none">
             <option value={0}>0 (bajo)</option><option value={0.02}>0,02 (medio)</option><option value={0.06}>0,06 (alto)</option>
           </select>
         </label>
-        <label className="text-sm">Cambio de la demanda: <b>{demandaPct} %</b>
-          <input type="range" min={-20} max={40} step={5} value={demandaPct} onChange={(e) => setDemandaPct(+e.target.value)} className="w-full" />
+        <label className="vidrio-suave block p-3.5 text-sm text-white/70">Cambio de la demanda: <b className="tabular">{demandaPct} %</b>
+          <input type="range" min={-20} max={40} step={5} value={demandaPct} onChange={(e) => setDemandaPct(+e.target.value)} className="deslizador mt-3" />
         </label>
-        <label className="text-sm">Horas de tutoría: <b>{horas}</b>
-          <input type="range" min={150} max={300} step={10} value={horas} onChange={(e) => setHoras(+e.target.value)} className="w-full" />
+        <label className="vidrio-suave block p-3.5 text-sm text-white/70">Horas de tutoría: <b className="tabular">{horas}</b>
+          <input type="range" min={150} max={300} step={10} value={horas} onChange={(e) => setHoras(+e.target.value)} className="deslizador mt-3" />
         </label>
-        <label className="text-sm">Presupuesto de tutoría: <b>{soles(presupuesto)}</b>
-          <input type="range" min={5000} max={15000} step={500} value={presupuesto} onChange={(e) => setPresupuesto(+e.target.value)} className="w-full" />
+        <label className="vidrio-suave block p-3.5 text-sm text-white/70">Presupuesto de tutoría: <b className="tabular">{soles(presupuesto)}</b>
+          <input type="range" min={5000} max={15000} step={500} value={presupuesto} onChange={(e) => setPresupuesto(+e.target.value)} className="deslizador mt-3" />
         </label>
       </div>
-      <button onClick={calcular} disabled={cargando} className="mb-4 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-500 shadow-[0_0_24px_rgba(167,139,250,0.45)] px-4 py-2 text-white disabled:opacity-50">
+      <button onClick={calcular} disabled={cargando} className="mb-4 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/85 disabled:opacity-50">
         {cargando ? 'Calculando…' : 'Calcular plan'}
       </button>
-      {error && <p className="mb-4 rounded bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
+      {error && <p className="vidrio-suave mb-4 !border-alto/30 p-3 text-sm text-alto">{error}</p>}
       {resp && !o && (
-        <p className="mb-4 rounded bg-amber-400/10 p-3 text-sm text-amber-200">
-          Estado del solver: <b>{resp.estado}</b>. Con estos supuestos no existe un plan que cumpla todas las restricciones
+        <p className="vidrio-suave mb-4 !border-medio/30 p-3 text-sm text-medio">
+          Estado del solver: <b className="tabular">{resp.estado}</b>. Con estos supuestos no existe un plan que cumpla todas las restricciones
           (por ejemplo, el presupuesto no alcanza para la reserva mínima de cada área). No se muestra ningún resultado como óptimo.
         </p>
       )}
       {o && p && (
         <>
-          <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="mb-4 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))]">
             <Tarjeta titulo="Margen de tutorías (óptimo)" valor={soles(o.margen_tutorias)} nota={`política actual ${soles(p.margen_tutorias)}`} />
             <Tarjeta titulo="Mejora" valor={soles(resp.mejora_margen)} nota={pct((o.margen_tutorias - p.margen_tutorias) / Math.abs(p.margen_tutorias))} />
             <Tarjeta titulo="Solicitudes sin atender" valor={num(o.sin_atender)} nota={`política actual ${num(p.sin_atender)}`} />

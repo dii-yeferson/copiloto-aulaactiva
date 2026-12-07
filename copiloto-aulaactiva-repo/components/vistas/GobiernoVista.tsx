@@ -1,0 +1,81 @@
+'use client';
+import d from '@/public/data/gobierno.json';
+import { Tabla, Lectura } from '@/components/ui';
+import Seccion from '@/components/Seccion';
+import { Barras } from '@/components/graficos';
+
+const COLOR: Record<string, string> = { Cumple: 'bg-bajo/15 text-bajo', Parcial: 'bg-medio/15 text-medio', 'No evidenciado': 'bg-alto/15 text-alto', 'No aplica': 'bg-white/10 text-white/60' };
+
+export default function GobiernoVista() {
+  const g = d.gobierno;
+  const shap = g.shap.map((s) => ({ variable: s.variable, impacto: s['mean|SHAP|'] }));
+  const brechas = g.gap_report.slice(0, 8);
+  return (
+    <div className="space-y-3">
+
+      <Seccion titulo="Ficha de datos">
+        <ul className="text-sm">
+          <li><b>Fuente:</b> {d.meta.fuente}</li>
+          <li><b>Versión de datos:</b> {d.meta.version_datos} · fecha de decisión {d.meta.fecha_decision}</li>
+          <li><b>Finalidad:</b> priorizar el acompañamiento y planificar tutorías de noviembre 2026, con revisión humana.</li>
+          <li><b>Limitaciones:</b> datos académicos de una sola empresa; el efecto del contacto es un supuesto; muestras pequeñas por grupo.</li>
+        </ul>
+        <Tabla filas={g.contrato} />
+      </Seccion>
+
+      <Seccion titulo="Linaje">
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+          {['CSV del repositorio', 'DuckDB + 19 controles', 'Colab (modelos S9–S14)', 'paquete_app.json', 'esta web'].map((p, i, a) => (
+            <span key={p} className="flex items-center gap-2"><span className="rounded-full bg-acento/15 px-2.5 py-1 text-acento-claro">{p}</span>{i < a.length - 1 && '→'}</span>
+          ))}
+        </div>
+        <Tabla filas={g.linaje} />
+      </Seccion>
+
+      <Seccion titulo="Reglas de calidad">
+        <Tabla filas={d.calidad} />
+      </Seccion>
+
+      <Seccion titulo="Checklist de gobierno (LAB-D13)">
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead><tr className="border-b border-white/10 text-left text-white/45"><th className="px-2 py-1">Control</th><th className="px-2 py-1">Estado</th><th className="px-2 py-1">Evidencia</th><th className="px-2 py-1">Base</th></tr></thead>
+            <tbody>
+              {g.checklist.map((c) => (
+                <tr key={c.control} className="border-b border-white/5">
+                  <td className="px-2 py-1">{c.control}</td>
+                  <td className="px-2 py-1"><span className={`rounded-full px-2.5 py-0.5 text-xs ${COLOR[c.estado_final] ?? ''}`}>{c.estado_final}</span></td>
+                  <td className="px-2 py-1">{c.evidencia}</td>
+                  <td className="px-2 py-1 text-xs">{c.base_normativa}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Seccion>
+
+      <Seccion titulo="Registro de hallazgos">
+        <Tabla filas={g.hallazgos} />
+      </Seccion>
+
+      <Seccion titulo="Auditoría por grupos: brechas más grandes">
+        <Tabla filas={brechas} />
+        <Lectura>
+          El modelo casi no detecta a los suscriptores de referido ni a los Pro que no renuevan. Las muestras son pequeñas, así que se leen como señales para revisar,
+          no como prueba de sesgo: la revisión humana debe mirar esos grupos aparte.
+        </Lectura>
+      </Seccion>
+
+      <Seccion titulo="Explicabilidad (SHAP)">
+        <Barras datos={shap} x="variable" series={[{ clave: 'impacto', nombre: 'impacto medio |SHAP|' }]} horizontal alto={420} />
+        <Lectura>Pesan sobre todo el estudio reciente y las renovaciones previas. SHAP explica el modelo, no la causa del abandono.</Lectura>
+      </Seccion>
+
+      <Seccion titulo="Normas y supuestos">
+        <Tabla filas={g.normas} />
+        <p className="titulo-panel mb-2 mt-4">Supuestos del plan (tabla recursos)</p>
+        <Tabla filas={d.supuestos} />
+      </Seccion>
+    </div>
+  );
+}
