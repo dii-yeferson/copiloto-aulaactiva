@@ -20,7 +20,7 @@ export default function PaginaDemanda() {
         <Tarjeta titulo="Colchón elegido" valor={`${num(d.multiplicador, 1)} × MAE`} nota="calibrado antes de la prueba" />
       </div>
 
-      <Seccion titulo="Historia y pronóstico por área">
+      <Seccion titulo="Historia y pronóstico por área" defaultOpen>
         <Demanda historia={d.historia} semanasPlan={d.semanas_plan} planSemanal={d.plan_semanal} p10={d.rango.p10} p90={d.rango.p90} />
         <Lectura>
           En promedio el pronóstico elegido se equivoca en {num(elegido['MAE prueba final'], 1)} solicitudes por semana y área en la prueba
@@ -28,7 +28,7 @@ export default function PaginaDemanda() {
         </Lectura>
       </Seccion>
 
-      <Seccion titulo="Comparación de modelos (como en el LAB-D10)">
+      <Seccion titulo="Comparación de modelos">
         <Tabla filas={d.backtest} />
         <Lectura>
           El modelo se elige por el costo en validación (1 % de tolerancia y desempate por MAE), no por la prueba. {d.metodo} cuesta {pct(ahorro, 0)} menos que el Naive en la prueba final.

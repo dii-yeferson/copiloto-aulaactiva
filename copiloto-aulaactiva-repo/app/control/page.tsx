@@ -20,7 +20,7 @@ export default function PaginaControl() {
         <Tarjeta titulo="Meta de primera respuesta" valor={`${num(d.meta_min)} min`} />
       </div>
 
-      <Seccion titulo="Cartas de control por área">
+      <Seccion titulo="Señales y tiempos de respuesta" defaultOpen>
         <Control cartaP={d.carta_p} cartaX={d.resultado} meta={d.meta_min} />
         <Lectura>
           Idiomas y Comunicación da señal en ambas cartas desde mediados de 2026: más solicitudes atípicas y un tiempo medio mayor que en 2025.
@@ -29,7 +29,7 @@ export default function PaginaControl() {
         <Supuesto>la carta p usa subgrupos semanales (unas 30 solicitudes por área) en lugar de diarios, para que cada punto tenga suficientes casos.</Supuesto>
       </Seccion>
 
-      <Seccion titulo="Episodios con mayor puntuación">
+      <Seccion titulo="Episodios para revisión humana">
         <Tabla filas={episodios} />
         <Lectura>Un episodio agrupa las alertas de la misma área separadas por 24 h o menos. Con capacidad de 1 revisión por día se empieza por el de mayor puntuación.</Lectura>
         <Supuesto>la capacidad de 1 episodio por día es un supuesto académico, como en el LAB-D12.</Supuesto>

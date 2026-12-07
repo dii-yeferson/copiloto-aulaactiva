@@ -337,13 +337,13 @@ export default function Pregunta() {
   };
 
   return (
-    <section aria-label="Chat de AulaActiva" className="vidrio overflow-hidden rounded-[1.6rem]">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-3.5 sm:px-5">
+    <section aria-label="Chat de AulaActiva" className="vidrio overflow-hidden rounded-[1.6rem] shadow-[0_24px_80px_-50px_rgba(139,92,246,.42)]">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-white/[0.012] px-4 py-3.5 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-violet-200/15 bg-violet-300/[0.08] text-sm text-violet-100">✦</span>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-white">Copiloto de datos</p>
-            <p className="mt-0.5 truncate text-[11px] text-slate-400">{modoServidor.cargando ? 'Conectando…' : modoServidor.disponible ? 'NVIDIA conectado · datos de solo lectura' : 'Consultas rápidas disponibles'}</p>
+            <p className="text-sm font-semibold text-white">Asistente AulaActiva</p>
+            <p className="mt-0.5 truncate text-[10px] text-slate-500">{modoServidor.cargando ? 'Conectando…' : modoServidor.disponible ? 'IA disponible · datos de solo lectura' : 'Respuestas rápidas disponibles'}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -382,10 +382,10 @@ export default function Pregunta() {
         <div className="min-w-0">
           <div aria-live="polite" aria-relevant="additions text" className="max-h-[38rem] min-h-[20rem] space-y-5 overflow-y-auto px-4 py-5 sm:px-5 sm:py-6">
             {mensajes.length === 0 && (
-              <div className="mx-auto max-w-xl py-5 text-center">
-                <span aria-hidden="true" className="mx-auto grid h-11 w-11 place-items-center rounded-2xl border border-violet-200/15 bg-violet-300/[0.08] text-lg text-violet-100">✦</span>
-                <p className="mt-4 text-lg font-semibold tracking-tight text-white">Hola, ¿qué necesitas revisar?</p>
-                <p className="mt-1 text-xs text-slate-400">Pregunta sobre el análisis, las tutorías o las políticas de AulaActiva.</p>
+              <div className="mx-auto max-w-xl py-7 text-center sm:py-10">
+                <span aria-hidden="true" className="orbe mx-auto grid h-11 w-11 place-items-center rounded-full text-base text-white">✦</span>
+                <p className="mt-4 text-lg font-semibold tracking-tight text-white">Hola, ¿qué quieres entender?</p>
+                <p className="mx-auto mt-1 max-w-md text-[11px] leading-relaxed text-slate-500 sm:text-xs">Consulta el riesgo de renovación, las tutorías, el plan o el funcionamiento de AulaActiva.</p>
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
                   {sugerenciasPrincipales.map((pregunta) => (
                     <button key={pregunta.id} type="button" disabled={cargando} onClick={() => elegirSugerencia(pregunta)} className="max-w-full rounded-full border border-white/[0.09] bg-white/[0.035] px-3.5 py-2 text-left text-[11px] leading-relaxed text-slate-300 transition hover:border-violet-200/20 hover:bg-violet-300/[0.08] hover:text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300">{pregunta.pregunta}</button>
@@ -409,7 +409,7 @@ export default function Pregunta() {
                 <div key={mensaje.id} className={'flex gap-2.5 ' + (esUsuario ? 'justify-end' : 'justify-start')}>
                   {!esUsuario && <span aria-hidden="true" className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-violet-200/10 bg-violet-300/[0.07] text-[11px] text-violet-100">✦</span>}
                   <div className={'min-w-0 max-w-[94%] rounded-2xl px-3.5 py-3 sm:max-w-[86%] ' + estilo}>
-                    <p className="whitespace-pre-wrap text-[13px] leading-relaxed">{mensaje.texto}</p>
+                  <p className="whitespace-pre-wrap text-[12px] leading-[1.75] sm:text-[13px]">{mensaje.texto}</p>
                     {resultado && resultado.columnas.length > 0 && (
                       <div className="mt-3 space-y-2.5">
                         {resultado.valido ? <Tabla filas={filas} max={20} /> : <p className="text-xs text-red-200">{resultado.motivo}</p>}
@@ -429,9 +429,9 @@ export default function Pregunta() {
             <div ref={finChat} />
           </div>
 
-          <form onSubmit={enviarFormulario} className="border-t border-white/[0.08] bg-black/[0.09] p-3 sm:p-4">
+          <form onSubmit={enviarFormulario} className="border-t border-white/[0.08] bg-black/[0.13] p-3 sm:p-4">
             <label htmlFor="pregunta-libre" className="sr-only">Escribe o dicta tu pregunta sobre AulaActiva</label>
-            <textarea id="pregunta-libre" value={borrador} onChange={(evento) => setBorrador(evento.target.value)} onKeyDown={manejarTecla} rows={2} maxLength={2000} placeholder="Escribe tu pregunta…" className="w-full resize-y rounded-2xl border border-white/[0.09] bg-white/[0.035] px-4 py-3 text-sm leading-relaxed text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-violet-200/25 focus:ring-2 focus:ring-violet-300/10" />
+            <textarea id="pregunta-libre" value={borrador} onChange={(evento) => setBorrador(evento.target.value)} onKeyDown={manejarTecla} rows={2} maxLength={2000} placeholder="Escribe tu pregunta…" className="w-full resize-y rounded-2xl border border-white/[0.09] bg-[#100d1a]/75 px-4 py-3 text-[13px] leading-relaxed text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-violet-200/25 focus:ring-2 focus:ring-violet-300/10" />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1">
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" onClick={dictarPregunta} disabled={!vozDisponible || cargando} aria-pressed={escuchando} aria-label={escuchando ? 'Detener dictado' : 'Dictar pregunta'} title={vozDisponible ? 'Dictar pregunta' : 'El dictado no está disponible en este navegador'} className={'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] transition disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 ' + (escuchando ? 'border-red-200/20 bg-red-400/[0.08] text-red-100' : 'border-white/10 text-slate-300 hover:border-violet-200/20 hover:bg-violet-300/[0.07] hover:text-white')}>

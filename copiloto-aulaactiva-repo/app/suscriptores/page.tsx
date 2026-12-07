@@ -27,7 +27,7 @@ export default function Suscriptores() {
         <Tarjeta titulo="Sin consentimiento" valor={num(datos.sin_consentimiento.total)} nota={`${datos.sin_consentimiento.alto_riesgo} de alto riesgo: no se contactan`} />
       </div>
 
-      <Seccion titulo="Modelo frente a la regla base (prueba final)">
+      <Seccion titulo="Rendimiento del modelo" defaultOpen>
         <Tabla filas={ch.final_prueba} />
         <Lectura>
           Con los mismos {m.contactos} contactos, el modelo acierta {m.aciertos_modelo} suscriptores que no renuevan y la regla sencilla {m.aciertos_regla_mismo_n}.
@@ -35,17 +35,17 @@ export default function Suscriptores() {
         </Lectura>
       </Seccion>
 
-      <Seccion titulo="Segmentos RFM de la cartera de noviembre">
+      <Seccion titulo="Segmentos de la cartera">
         <Barras datos={ch.rfm} x="segmento" series={[{ clave: 'suscriptores_decision', nombre: 'suscriptores' }]} />
         <Barras datos={ch.rfm} x="segmento" series={[{ clave: 'churn_observado', nombre: 'no renovación observada (prueba)' }]} alto={220} />
         <Lectura>Los segmentos con estudio reciente y frecuente renuevan más; RFM no dice cuánto vale intervenir, por eso se combina con la probabilidad y el CLV.</Lectura>
       </Seccion>
 
-      <Seccion titulo="Simulador de la campaña de acompañamiento">
+      <Seccion titulo="Simulador de acompañamiento">
         <Simulador cartera={datos.cartera} umbralColab={ch.umbral} />
       </Seccion>
 
-      <Seccion titulo="20 suscriptores con mayor valor en riesgo">
+      <Seccion titulo="Suscriptores con mayor valor en riesgo">
         <Tabla filas={top} />
         <Lectura>El identificador está seudonimizado. Antes de contactar, una persona revisa la lista (Semana 13). Valor en riesgo total del top 20: {soles(top.reduce((a, b) => a + b['valor en riesgo (S/)'], 0))}.</Lectura>
       </Seccion>

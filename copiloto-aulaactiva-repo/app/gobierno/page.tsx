@@ -13,7 +13,7 @@ export default function Gobierno() {
       <Encabezado semana="Semana 13 · Gobierno de datos" titulo="¿Podemos usar estos datos y este modelo sin crear riesgos?"
         pregunta="Ficha de datos, linaje, calidad, auditoría por grupos, explicabilidad, checklist y hallazgos." />
 
-      <Seccion titulo="Ficha de datos">
+      <Seccion titulo="Ficha y alcance de los datos" defaultOpen>
         <ul className="text-sm">
           <li><b>Fuente:</b> {d.meta.fuente}</li>
           <li><b>Versión de datos:</b> {d.meta.version_datos} · fecha de decisión {d.meta.fecha_decision}</li>
@@ -23,7 +23,7 @@ export default function Gobierno() {
         <Tabla filas={g.contrato} />
       </Seccion>
 
-      <Seccion titulo="Linaje">
+      <Seccion titulo="Trazabilidad del análisis">
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
           {['CSV del repositorio', 'DuckDB + 19 controles', 'Colab (modelos S9–S14)', 'paquete_app.json', 'esta web'].map((p, i, a) => (
             <span key={p} className="flex items-center gap-2"><span className="rounded bg-violet-500/10 px-2 py-1 text-violet-200">{p}</span>{i < a.length - 1 && '→'}</span>
@@ -32,11 +32,11 @@ export default function Gobierno() {
         <Tabla filas={g.linaje} />
       </Seccion>
 
-      <Seccion titulo="Reglas de calidad">
+      <Seccion titulo="Calidad de datos">
         <Tabla filas={d.calidad} />
       </Seccion>
 
-      <Seccion titulo="Checklist de gobierno (LAB-D13)">
+      <Seccion titulo="Controles de gobierno">
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead><tr className="border-b text-left text-slate-400"><th className="px-2 py-1">Control</th><th className="px-2 py-1">Estado</th><th className="px-2 py-1">Evidencia</th><th className="px-2 py-1">Base</th></tr></thead>
@@ -54,11 +54,11 @@ export default function Gobierno() {
         </div>
       </Seccion>
 
-      <Seccion titulo="Registro de hallazgos">
+      <Seccion titulo="Hallazgos">
         <Tabla filas={g.hallazgos} />
       </Seccion>
 
-      <Seccion titulo="Auditoría por grupos: brechas más grandes">
+      <Seccion titulo="Revisión de brechas por grupo">
         <Tabla filas={brechas} />
         <Lectura>
           El modelo casi no detecta a los suscriptores de referido ni a los Pro que no renuevan. Las muestras son pequeñas, así que se leen como señales para revisar,

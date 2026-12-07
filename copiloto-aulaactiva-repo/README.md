@@ -1,79 +1,100 @@
-# Copiloto AulaActiva · Grupo 5 (LC8)
+# Copiloto AulaActiva
 
-Producto de datos del Proyecto Integrador Final (Analítica Empresarial Integrada, TECSUP 2026-II), construido sobre el
-patrón del LAB-D15: interfaz **Next.js** y API **FastAPI**, publicados en **Vercel**.
+Aplicación de analítica para apoyar decisiones de renovación, tutorías y atención al estudiante en AulaActiva. Reúne los resultados del proyecto integrador en una experiencia pública y navegable: el equipo puede consultar indicadores, comparar escenarios y hacer preguntas sobre el conjunto de datos.
 
-Integrantes: Joel Ronald Niño de Guzmán Rodríguez, Renzo Espinoza Tuesta, Diego Yeferson Quispe Huamani.
+> **Alcance del análisis:** cifras del corte de noviembre de 2026, generadas por el Colab del proyecto. Las recomendaciones son apoyo para revisión humana; no ejecutan campañas ni cambian registros de estudiantes.
 
-## Pestañas
+## Qué permite hacer
 
-| Pestaña | Pregunta de negocio | Semana |
-|---|---|---|
-| Inicio | ¿Cómo va AulaActiva y qué hacemos en noviembre? Indicadores y resumen para gerencia | 15 |
-| Suscriptores en riesgo | ¿Quién puede no renovar y cuánto vale acompañarlo? Simulador de campaña | 9 |
-| Demanda de tutorías | ¿Cuántas tutorías pedirán por área? Modelos comparados por costo | 10 |
-| Plan de noviembre | ¿Cómo repartir sesiones y mensajes? PuLP resuelto en vivo por la API | 11 |
-| Control del servicio | ¿El tiempo de primera respuesta sigue bajo control? Isolation Forest, carta p, carta X̄ | 12 |
-| Gobierno | Ficha, linaje, calidad, auditoría por grupos, SHAP, checklist y hallazgos | 13 |
-| Pregúntale a tus datos | Preguntas convertidas en SQL de solo lectura validado con sqlglot | 14 |
+| Sección | Para qué sirve |
+|---|---|
+| Resumen ejecutivo | Presenta indicadores, la propuesta de tutorías y los principales límites del análisis. |
+| Riesgo de renovación | Ordena suscriptores por riesgo y valor; permite explorar una campaña bajo distintos supuestos. |
+| Demanda de tutorías | Compara el pronóstico con la demanda histórica y la capacidad disponible. |
+| Planificación | Calcula la asignación de sesiones y mensajes para un escenario elegido. |
+| Control del servicio | Muestra señales de solicitudes atípicas y tiempos de primera respuesta. |
+| Gobierno y calidad | Documenta datos, linaje, controles, brechas y límites de uso. |
+| Asistente de datos | Responde preguntas sociales y consulta los datos con SQL de solo lectura. Incluye dictado por voz y un historial guardado en el navegador. |
 
-## Arquitectura
+## Cómo leer las recomendaciones
 
-1. **Pipeline:** el Colab `PMD2_G5_AulaActiva.ipynb` descarga los datos, controla la calidad, entrena los modelos y escribe
-   `salidas/` (`paquete_app.json`, `cifras_clave.json`, `caso5_aulaactiva.duckdb`). Se ejecuta una sola vez.
-2. **Datos del producto:** `python pipeline/separar_paquete.py RUTA/salidas` reparte el paquete en `public/data/` (lo que
-   muestran las páginas) y `data/` (lo que usa la API).
-3. **Frontend:** páginas en `app/`, gráficos con Recharts.
-4. **API:** `api/index.py` resuelve el plan de noviembre con PuLP y atiende las consultas SQL. En el escenario base reproduce
-   las cifras del Colab (lo comprueba `api/tests/test_optimizar.py`).
+- El plan base propone **480 sesiones en 240 horas**, con un gasto de tutorías de **S/ 11,740** frente a un límite de **S/ 12,000**.
+- El modelo selecciona **132 mensajes** en el escenario de efecto supuesto de 0,02. El envío requiere revisión humana y un piloto con grupo de control.
+- La proyección de cuatro semanas y el valor de retención a seis meses usan horizontes distintos; no se suman.
+- Los gráficos y tablas presentan resultados del caso académico. No prueban que una intervención cause una renovación.
 
-## Ejecutar en local
+## Navegación y privacidad
+
+La aplicación es de acceso público y no tiene inicio de sesión ni panel de administración. El historial del asistente se guarda localmente en el navegador de quien lo usa. El código del chat no envía ese historial a un panel compartido.
+
+La clave de NVIDIA se usa exclusivamente en el servidor. Las preguntas libres pasan por la validación SQL de solo lectura antes de consultar DuckDB. Sin la clave de IA, las consultas predefinidas y los saludos y preguntas sobre el propósito de la aplicación siguen disponibles.
+
+## Estructura del proyecto
+
+```text
+app/                    Rutas Next.js, estilos globales y endpoints de la interfaz
+api/index.py            API FastAPI: consultas, respuestas y optimización PuLP
+components/             Navegación, chat, gráficos y componentes visuales compartidos
+data/                   Conjunto de datos local para la API
+pipeline/               Utilidades para preparar el paquete de datos
+public/data/            Datos de análisis que muestran las páginas
+supabase/migrations/    Historial de cambios de esquema del proyecto AulaActiva
+```
+
+### Flujo de datos
+
+1. El notebook `PMD2_G5_AulaActiva.ipynb` prepara y analiza los datos, valida modelos y genera los resultados del equipo.
+2. `pipeline/separar_paquete.py` distribuye el paquete resultante entre `public/data/` y `data/`.
+3. Next.js presenta las vistas y FastAPI atiende la optimización y las consultas. En el escenario base, la API reproduce los resultados guardados del Colab.
+
+## Tecnologías
+
+- **Interfaz:** Next.js 14, React 18, TypeScript y Tailwind CSS 3.
+- **Gráficos:** Recharts.
+- **API analítica:** FastAPI, DuckDB, PuLP y sqlglot.
+- **Asistente:** NVIDIA NIM, configurado únicamente en el servidor.
+- **Despliegue:** Vercel.
+- **Sugerencias del chat:** Supabase del proyecto AulaActiva, si se configura la clave privada; si no, la API usa las preguntas predefinidas incluidas en el código.
+
+## Ejecución local
+
+Requisitos: Node.js, Python 3.12 y pip.
 
 ```bash
 npm install
-python -m venv .venv && source .venv/bin/activate   # en Windows: .venv\Scripts\activate
-pip install -r requirements.txt pytest
-npm run dev          # Next.js en http://localhost:3000 y FastAPI en el puerto 8000
-pytest api/tests     # pruebas del plan y del validador
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+npm run dev
 ```
 
-## IA, panel privado y almacenamiento
+La interfaz queda disponible en `http://localhost:3000`; FastAPI se ejecuta en el puerto `8000` durante el desarrollo.
 
-La clave de NVIDIA solo se lee en el servidor. No hay formulario público para pegar claves. En **Vercel > Project >
-Settings > Environment Variables**, añade los secretos y vuelve a desplegar:
+## Variables del servidor
 
-- **LLM_API_KEY** = clave de NVIDIA API Catalog (**Secret**).
-- **LLM_PROVEEDOR** = `nvidia` (Config; si se omite, el servidor asume NVIDIA).
-- **LLM_MODELO** = `z-ai/glm-5.3-flash` (Config; opcional si se usa el modelo predeterminado).
-- **SUPABASE_SERVICE_ROLE_KEY** = clave privada/secret key del proyecto Supabase **AulaActiva** (**Secret**). Solo se usa en rutas del servidor; nunca la publiques ni reutilices claves de otros proyectos.
-- **ADMIN_EMAIL** = correo autorizado para iniciar sesión en administración (**Secret**).
-- **ADMIN_PASSWORD** = una contraseña larga para el panel de administración (**Secret**).
-- **ADMIN_SESSION_SECRET** = texto aleatorio de al menos 32 caracteres para firmar sesiones (**Secret**).
+Configúralas en el entorno de desarrollo local o en **Vercel → Project → Settings → Environment Variables**. No las pongas en código del navegador ni las subas a GitHub.
 
-El panel de administración está en `/admin`, no aparece en la navegación pública y requiere el correo autorizado y la contraseña. La aplicación
-solo conecta a `joounvcfnncpxlurnlbb` (AulaActiva), usando la clave privada del servidor. Sus tablas tienen RLS y no dan
-acceso directo a usuarios anónimos o autenticados. El endpoint del servidor apunta al proyecto dedicado de AulaActiva.
+| Variable | Uso |
+|---|---|
+| `LLM_API_KEY` | Secreto de NVIDIA API Catalog para preguntas libres. |
+| `LLM_PROVEEDOR` | `nvidia`; opcional porque NVIDIA es el valor predeterminado. |
+| `LLM_MODELO` | ID de modelo NVIDIA habilitado en la cuenta; por defecto `z-ai/glm-5.3-flash`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Opcional. Permite a la API leer las sugerencias activas de la base dedicada de AulaActiva. Se usa en servidor; nunca debe llevar el prefijo `NEXT_PUBLIC_`. |
 
-El público puede usar las preguntas guardadas sin una clave NVIDIA. Las preguntas nuevas que se agreguen desde el panel
-requieren que la IA esté disponible. En el chat, guardar preguntas es opcional: si la persona lo activa, el administrador
-puede revisar esa pregunta y su respuesta durante un máximo de 30 días; no se guarda su nombre ni dirección IP.
-El SQL generado por NVIDIA sigue pasando por el validador de solo lectura antes de ejecutarse.
+Después de cambiar variables en Vercel, vuelve a desplegar Production para que la función de API las reciba.
 
-## Desplegar en Vercel
+## Despliegue
 
-1. Subir esta carpeta a un repositorio de GitHub.
-2. En vercel.com: *Add New > Project*, importar el repositorio y pulsar *Deploy* (Vercel detecta Next.js y la función de Python).
-3. Cada cambio que se sube a GitHub publica una nueva versión.
+1. Importa el repositorio `dii-yeferson/copiloto-aulaactiva` en Vercel o confirma que el proyecto existente apunte a él.
+2. Añade las variables de servidor necesarias para el entorno Production.
+3. Despliega la rama `main`. Los siguientes cambios publicados en esa rama generan un nuevo despliegue.
+4. Revisa `/api/py/salud` para confirmar que la API responde y `/api/py/modo` para ver si la IA está configurada.
 
-## Supuestos y limitaciones
+## Límites y uso responsable
 
-- El efecto del contacto sobre la renovación (0; 0,02; 0,06) viene del enunciado y no está demostrado: se necesita un piloto con grupo de control.
-- Horas, sesiones, costos y márgenes vienen de la tabla `recursos` del caso.
-- Retención (6 meses) y tutorías (4 semanas) se reportan por separado y no se suman.
-- Las auditorías por grupo tienen muestras pequeñas: se leen como señales para revisar, no como prueba de ausencia de sesgo.
-
-## Uso de IA declarado
-
-Se usó un asistente de IA como apoyo para adaptar el kit del LAB-D15 a los datos de AulaActiva (estructura del proyecto,
-páginas y API). Todas las cifras salen del Colab del equipo; el equipo verificó que la app reproduce el escenario base,
-que las pruebas pasan y que no hay claves en el repositorio.
+- El efecto del contacto sobre la renovación (0; 0,02; 0,06) es un supuesto académico; necesita validación con un piloto.
+- El modelo de renovación mejora solo modestamente la regla sencilla; su salida debe revisarse antes de cualquier contacto.
+- Las auditorías por grupo tienen muestras pequeñas y sirven como señales para investigar, no como prueba concluyente.
+- El asistente de lenguaje no fue evaluado como modelo predictivo del Colab; sus consultas de datos son de solo lectura.

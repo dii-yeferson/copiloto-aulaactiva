@@ -11,12 +11,12 @@ export default function PaginaPlan() {
       <Encabezado imagen="/img/plan.webp" semana="Semana 11 · Optimización" titulo="¿Cómo repartimos tutorías y acompañamiento en noviembre?"
         pregunta="La API resuelve en vivo el modelo entero de PuLP del Colab y lo compara con la política actual." />
 
-      <Seccion titulo="Calcular el plan">
+      <Seccion titulo="Ajustar y calcular el plan" defaultOpen>
         <Plan />
         <Supuesto>efecto del contacto y cambio de demanda son escenarios; horas, sesiones, costos y márgenes vienen de la tabla recursos.</Supuesto>
       </Seccion>
 
-      <Seccion titulo="La política actual no cumple las reglas sin ajustes">
+      <Seccion titulo="Política actual y cumplimiento">
         <Tabla filas={restr} />
         <Lectura>
           La regla AA-R1 contacta a los primeros {num(o.parametros.n_politica)} elegibles por ID: {num(o.politica.sin_consentimiento)} no tienen consentimiento.
@@ -25,7 +25,7 @@ export default function PaginaPlan() {
         </Lectura>
       </Seccion>
 
-      <Seccion titulo="Comparación en el escenario base (Colab)">
+      <Seccion titulo="Comparación del escenario base">
         <Tabla filas={o.comparacion} />
       </Seccion>
 
